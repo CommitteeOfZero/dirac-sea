@@ -32,22 +32,22 @@ function Component() {
         widget.platformDesktop.setChecked(true);
         widget.platformAndroid.toggled.connect(this, checked => {
             if (checked) {
-                UpdatePlatformSelection("android");
+                installer.setValue("Platform", "android");
             }
         });
         widget.platformDesktop.toggled.connect(this, checked => {
             if (checked) {
-                UpdatePlatformSelection("desktop");
+                installer.setValue("Platform", "desktop");
             }
         });
         widget.platformSwitch.toggled.connect(this, checked => {
             if (checked) {
-                UpdatePlatformSelection("switch");
+                installer.setValue("Platform", "switch");
             }
         });
         const page = gui.pageByObjectName("DynamicPlatformSelection");
         page.entered.connect(EnteredPlatformSelection);
-        installer.setValidatorForCustomPage(component, "PlatformSelection", "validatePlatformSelection");
+        page.left.connect(LeftPlatformSelection);
     }
 }
 
@@ -56,7 +56,6 @@ function EnteredPlatformSelection() {
     widget.platformAndroid.setVisible(!!installer.componentByName("com.committeeofzero.impacto.android"));
     widget.platformSwitch.setVisible(!!installer.componentByName("com.committeeofzero.impacto.switch"));
     installer.setValue("Platform", "desktop");
-    UpdatePlatformSelection("desktop");
 }
 
 Component.prototype.createOperations = function () {
@@ -124,7 +123,6 @@ Component.prototype.createOperationsForArchive = function (archive) {
 }
 
 function UpdatePlatformSelection(platform) {
-    installer.setValue("Platform", platform);
     const componentSuffixes = ["windows", "macos_x64", "macos_arm64", "linux", "android", "switch"];
     const impactoGroup = "com.committeeofzero.impacto";
     const componentSuffix = GetTargetPlatformComponent();
@@ -145,7 +143,6 @@ function UpdatePlatformSelection(platform) {
         }
     }
 
-    const componentInstaller = installer.componentByName("com.committeeofzero.installer");
     const pageTargetDesktop = gui.pageWidgetByObjectName("DynamicTargetWidget");
     const pageTargetMobile = gui.pageWidgetByObjectName("DynamicTargetWidgetMobile");
     installer.setDefaultPageVisible(QInstaller.StartMenuSelection, platform === "desktop");
@@ -153,21 +150,20 @@ function UpdatePlatformSelection(platform) {
 
 
     if (platform !== "desktop" && pageTargetDesktop) {
-        installer.removeWizardPage(componentInstaller, "TargetWidget");
+        installer.removeWizardPage(component, "TargetWidget");
     } else if (platform === "desktop" && pageTargetMobile) {
-        installer.removeWizardPage(componentInstaller, "TargetWidgetMobile");
+        installer.removeWizardPage(component, "TargetWidgetMobile");
     }
 
     if (platform === "desktop" && !pageTargetDesktop) {
-        installer.addWizardPage(componentInstaller, "TargetWidget", QInstaller.ReadyForInstallation);
+        installer.addWizardPage(component, "TargetWidget", QInstaller.ReadyForInstallation);
     } else if (platform !== "desktop" && !pageTargetMobile) {
-        installer.addWizardPage(componentInstaller, "TargetWidgetMobile", QInstaller.ReadyForInstallation);
+        installer.addWizardPage(component, "TargetWidgetMobile", QInstaller.ReadyForInstallation);
     }
 }
 
-Component.prototype.validatePlatformSelection = function () {
+function LeftPlatformSelection() {
     const platform = installer.value("Platform");
-    const componentInstaller = installer.componentByName("com.committeeofzero.installer");
     // give the illusion of an updater if an existing install is detected, a la controller.qs
     const existingInstall = getExistingInstall();
     if (platform === "desktop" && existingInstall) {
@@ -180,12 +176,13 @@ Component.prototype.validatePlatformSelection = function () {
         installer.setDefaultPageVisible(QInstaller.PerformInstallation, false);
         installer.setDefaultPageVisible(QInstaller.LicenseCheck, false);
 
-        installer.addWizardPage(componentInstaller, "UpdateWaitingRoom", QInstaller.LicenseCheck)
-        installer.removeWizardPage(componentInstaller, "TargetWidget");
+        installer.addWizardPage(component, "UpdateWaitingRoom", QInstaller.LicenseCheck)
+        installer.removeWizardPage(component, "TargetWidget");
         gui.setVisible(false);
         gui.clickButton(buttons.NextButton);
+        return;
     }
-    return true;
+    UpdatePlatformSelection(platform);
 }
 
 function GetTargetPlatformComponent() {

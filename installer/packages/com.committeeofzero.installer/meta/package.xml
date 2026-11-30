@@ -2,8 +2,8 @@
     <DisplayName>Installer</DisplayName>
     <Description>Installer infrastructure</Description>
     <Name>com.committeeofzero.installer</Name>
-    <Version>1.1.3</Version>
-    <ReleaseDate>2026-10-17</ReleaseDate>
+    <Version>1.1.4</Version>
+    <ReleaseDate>2026-11-30</ReleaseDate>
     <Essential>true</Essential>
     <ForcedInstallation>true</ForcedInstallation>
     <ForcedUpdate>true</ForcedUpdate>
