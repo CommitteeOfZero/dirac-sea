@@ -91,3 +91,4 @@ installer/packages/com.committeeofzero.cclcc.*/data/*.zip
 dist
 
 updates
+installer/packages/com.committeeofzero.installer/data/update.rcc
