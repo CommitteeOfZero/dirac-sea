@@ -168,6 +168,7 @@ function LeftPlatformSelection() {
     const existingInstall = getExistingInstall();
     if (platform === "desktop" && existingInstall) {
         installer.setValue("ExistingMaintenanceTool", existingInstall);
+        installer.setValue("TargetDir", "");
 
         installer.setDefaultPageVisible(QInstaller.TargetDirectory, false);
         installer.setDefaultPageVisible(QInstaller.ReadyForInstallation, false);
