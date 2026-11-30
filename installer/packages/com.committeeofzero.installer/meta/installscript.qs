@@ -29,9 +29,6 @@ function Component() {
     if (installer.addWizardPage(component, "PlatformSelection", QInstaller.ComponentSelection)) {
         const widget = gui.pageWidgetByObjectName("DynamicPlatformSelection");
 
-        if (!installer.componentByName("com.committeeofzero.impacto.android")) widget.platformAndroid.setVisible(false);
-        if (!installer.componentByName("com.committeeofzero.impacto.switch")) widget.platformSwitch.setVisible(false);
-
         widget.platformDesktop.setChecked(true);
         widget.platformAndroid.toggled.connect(this, checked => {
             if (checked) {
@@ -48,9 +45,18 @@ function Component() {
                 UpdatePlatformSelection("switch");
             }
         });
-        UpdatePlatformSelection("desktop");
+        const page = gui.pageByObjectName("DynamicPlatformSelection");
+        page.entered.connect(EnteredPlatformSelection);
         installer.setValidatorForCustomPage(component, "PlatformSelection", "validatePlatformSelection");
     }
+}
+
+function EnteredPlatformSelection() {
+    const widget = gui.pageWidgetByObjectName("DynamicPlatformSelection");
+    widget.platformAndroid.setVisible(!!installer.componentByName("com.committeeofzero.impacto.android"));
+    widget.platformSwitch.setVisible(!!installer.componentByName("com.committeeofzero.impacto.switch"));
+    installer.setValue("Platform", "desktop");
+    UpdatePlatformSelection("desktop");
 }
 
 Component.prototype.createOperations = function () {
