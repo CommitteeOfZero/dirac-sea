@@ -251,6 +251,9 @@ function TargetDirPatchesDefault() {
     return `${GetAppDataDir()}/patches`
 }
 function TargetDirProfilesDefault() {
+    if (systemInfo.productType === "windows") {
+        return installer.value("TargetDir") + "/profiles";
+    }
     return `${GetAppDataDir()}/profiles`;
 }
 
