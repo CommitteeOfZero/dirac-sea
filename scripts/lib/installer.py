@@ -67,6 +67,19 @@ def prepare_maintenance_tool_data(tmp: Path):
             raise RuntimeError(f"Missing installerbase at {source}")
         destinations = [(source, data_dir / source.name)]
 
+    update_resource_dir = tmp / "update-resource"
+    update_resource_dir.mkdir()
+    run([
+        ifw.ifw_bin() / "binarycreator",
+        "-c", CONFIG_DIR / "config.xml",
+        "-p", PACKAGES_DIR,
+        "-rcc",
+    ], cwd=update_resource_dir)
+    update_resource = update_resource_dir / "update.rcc"
+    if not update_resource.is_file():
+        raise RuntimeError(f"Update resource not created at {update_resource}")
+    destinations.append((update_resource, data_dir / update_resource.name))
+
     for _, path in destinations:
         if path.is_dir():
             shutil.rmtree(path)
