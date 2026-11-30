@@ -75,6 +75,20 @@ Controller.prototype.ComponentSelectionPageCallback = function () {
         }
     }
 
+    // Prevents removing impacto desktop components in add/remove page
+    const desktopComponentNames = [
+        "com.committeeofzero.impacto.windows",
+        "com.committeeofzero.impacto.macos_x64",
+        "com.committeeofzero.impacto.macos_arm64",
+        "com.committeeofzero.impacto.linux",
+    ];
+
+    for (const name of desktopComponentNames) {
+        const desktopComponent = installer.componentByName(name);
+        if (desktopComponent) {
+            desktopComponent.enabled = false;
+        }
+    }
     // Validate selections and hook up signal
     Controller.prototype.onSelectionChange();
 };
