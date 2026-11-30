@@ -16,6 +16,9 @@ from . import qt
 PACKAGES_DIR = common.ROOT/"installer/packages"
 CONFIG_DIR = common.ROOT/"installer/config"
 KOFUNA_DIR = common.ROOT/"installer/kofuna"
+RESOURCES_DIR = common.ROOT/"installer/resources"
+
+INSTALLER_RESOURCES = f"{RESOURCES_DIR/'resources.qrc'},{KOFUNA_DIR / 'kofuna.qrc'}"
 
 def installer_base() -> Path:
     installer_base_name = "installerbase"
@@ -41,7 +44,7 @@ def prepare_maintenance_tool_data(tmp: Path):
         ifw.ifw_bin() / "binarycreator",
         "-c", config_path,
         "-t", installer_base(),
-        "-r", KOFUNA_DIR / "kofuna.qrc",
+        "-r", INSTALLER_RESOURCES,
         "--create-maintenancetool",
     ], cwd=maintenance_tool_dir)
 
@@ -306,7 +309,7 @@ def build_installer(
             "-c", config,
             "-p", PACKAGES_DIR,
             "-t", installer_base(),
-            "-r", KOFUNA_DIR / "kofuna.qrc",
+            "-r", INSTALLER_RESOURCES,
             "-v",
         ]
 
