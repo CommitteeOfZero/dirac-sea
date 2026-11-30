@@ -186,9 +186,43 @@ jobs:
             dist/ImpactoInstallerWeb-*
           if-no-files-found: error
 
-      # platform independent
+      - name: Upload maintenance tool payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: maintenance-data-${{ runner.os }}-${{ runner.arch }}
+          path: installer/packages/com.committeeofzero.installer/data/**
+          if-no-files-found: error
+
+  combine-updates:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download platform maintenance payloads
+        uses: actions/download-artifact@v4
+        with:
+          pattern: maintenance-data-*
+          path: installer/packages/com.committeeofzero.installer/data
+          merge-multiple: true
+
+      - name: Download Linux IFW tooling
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ifw-Linux-*
+          path: dist/qt-static/bin
+          merge-multiple: true
+
+      - name: Generate combined updates repository
+        run: |
+          chmod +x dist/qt-static/bin/repogen
+          rm -rf updates
+          dist/qt-static/bin/repogen \
+            -p installer/packages \
+            --exclude com.committeeofzero.cclcc.ps4.patch.eng,com.committeeofzero.chlcc.ps3.patch.eng,com.committeeofzero.impacto.android,com.committeeofzero.impacto.switch \
+            updates
+
       - name: Upload updates repository
-        if: matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@v4
         with:
           name: updates-repo
@@ -196,7 +230,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: build
+    needs: [build, combine-updates]
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish_release == 'true'
     runs-on: ubuntu-latest
     permissions:

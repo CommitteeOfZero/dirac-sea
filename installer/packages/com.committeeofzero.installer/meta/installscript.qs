@@ -13,7 +13,10 @@ const targetChooserProfilesCallback = () => Component.prototype.chooseTarget("ta
 const targetChooserImpactoMobileCallback = () => Component.prototype.chooseTarget("targetDirectoryImpacto", "TargetDir", "DynamicTargetWidgetMobile");
 
 function Component() {
-    installer.setCheckAvailableSpace(false);
+    component.ifwVersion = installer.value("FrameworkVersion");
+    installer.installationStarted.connect(this, Component.prototype.onInstallationStarted);
+
+    installer?.setCheckAvailableSpace(false);
 
     installer.wizardPageInsertionRequested.connect(this, Component.prototype.onWizardPageInsertionRequested);
     installer.wizardPageRemovalRequested.connect(this, Component.prototype.onWizardPageRemovalRequested);
@@ -53,6 +56,16 @@ function Component() {
 Component.prototype.createOperations = function () {
     component.createOperations();
 
+    if (systemInfo.productType == "macos") {
+        const architecture = systemInfo.currentCpuArchitecture;
+        const extractedDataPath = installer.versionMatches(component.ifwVersion, "<4.8.0")
+            ? "@TargetDir@"
+            : "@TargetDir@/tmpMaintenanceToolApp";
+        component.addOperation("Copy",
+            `${extractedDataPath}/maintenanceToolUpdater-${architecture}`,
+            "@TargetDir@/maintenanceToolUpdater");
+    }
+
     const organization = installer.value("Publisher");
     const application = installer.value("Name");
     const targetDir = installer.value("TargetDir");
@@ -68,6 +81,40 @@ Component.prototype.createOperations = function () {
     component.addOperation("GlobalConfig", organization, application,
         "MaintenanceToolPath", maintenanceToolPath, "UNDOOPERATION",
         "");
+}
+
+// Update the updater executable
+Component.prototype.onInstallationStarted = function () {
+    if (component.updateRequested() || component.installationRequested()) {
+        let updateResourceFilePath = installer.value("TargetDir");
+        if (systemInfo.productType == "windows") {
+            component.installerbaseBinaryPath = "@TargetDir@/installerbase.exe";
+        } else if (systemInfo.kernelType == "linux") {
+            component.installerbaseBinaryPath = "@TargetDir@/installerbase";
+        } else if (systemInfo.productType == "macos") {
+            const architecture = systemInfo.currentCpuArchitecture;
+            const maintenanceToolName = installer.value("MaintenanceToolName");
+            const maintenanceToolApp = `${maintenanceToolName}-${architecture}.app`;
+            updateResourceFilePath += "/tmpMaintenanceToolApp";
+            component.installerbaseBinaryPath = `@TargetDir@/tmpMaintenanceToolApp/${maintenanceToolApp}`;
+        }
+        installer.setInstallerBaseBinary(component.installerbaseBinaryPath);
+
+        updateResourceFilePath += "/update.rcc";
+        installer.setValue("DefaultResourceReplacement", updateResourceFilePath);
+    }
+}
+
+Component.prototype.createOperationsForArchive = function (archive) {
+    // IFW versions 4.8.1 onwards supports extracting the maintenance tool to a folder.
+    // It is a good practice to extract the maintenance tool to a folder in macOs, so
+    // it won't interfere the current running maintenance tool. As the last step of the
+    // installation, IFW will move the maintenance tool to the root of the installation.
+    // Windows is using deferred update for the maintenance tool, and Linux inode.
+    if (installer.versionMatches(component.ifwVersion, "<4.8.0") || (installer.value("os") != "mac"))
+        component.createOperationsForArchive(archive)
+    else
+        component.addOperation("Extract", archive, "@TargetDir@/tmpMaintenanceToolApp");
 }
 
 function UpdatePlatformSelection(platform) {

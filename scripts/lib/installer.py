@@ -25,6 +25,61 @@ def installer_base() -> Path:
     return ifw.ifw_bin() / installer_base_name
 
 
+def prepare_maintenance_tool_data(tmp: Path):
+    data_dir = PACKAGES_DIR / "com.committeeofzero.installer" / "data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    if platform.system() == "Darwin":
+        architecture = platform.machine()
+        if architecture not in ("arm64", "x86_64"):
+            raise RuntimeError(f"Unsupported macOS architecture: {architecture}")
+
+        config_path = CONFIG_DIR / "config.xml"
+        tree = ET.parse(config_path)
+        maintenance_tool_name = tree.getroot().findtext("MaintenanceToolName")
+        if not maintenance_tool_name:
+            raise RuntimeError(f"No MaintenanceToolName found in {config_path}")
+
+        maintenance_tool_dir = tmp / "maintenance-tool"
+        maintenance_tool_dir.mkdir()
+        run([
+            ifw.ifw_bin() / "binarycreator",
+            "-c", config_path,
+            "-t", installer_base(),
+            "-r", KOFUNA_DIR / "kofuna.qrc",
+            "--create-maintenancetool",
+        ], cwd=maintenance_tool_dir)
+
+        maintenance_tool_app = maintenance_tool_dir / f"{maintenance_tool_name}.app"
+        if not maintenance_tool_app.is_dir():
+            raise RuntimeError(f"Maintenance tool app not created at {maintenance_tool_app}")
+
+        updater = ifw.ifw_bin() / "maintenanceToolUpdater"
+        if not updater.is_file():
+            raise RuntimeError(f"Missing maintenance tool updater at {updater}")
+        destinations = [
+            (maintenance_tool_app, data_dir / f"{maintenance_tool_name}-{architecture}.app"),
+            (updater, data_dir / f"{updater.name}-{architecture}"),
+        ]
+    else:
+        source = installer_base()
+        if not source.is_file():
+            raise RuntimeError(f"Missing installerbase at {source}")
+        destinations = [(source, data_dir / source.name)]
+
+    for _, path in destinations:
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.exists():
+            path.unlink()
+
+    for source, destination in destinations:
+        if source.is_dir():
+            shutil.copytree(source, destination)
+        else:
+            shutil.copy2(source, destination)
+
+
 def run(cmd, **kwargs):
     print(f"==> {' '.join(str(c) for c in cmd)}")
     subprocess.run(cmd, check=True, **kwargs)
@@ -197,6 +252,9 @@ def build_installer(
 
         if repo_dir.exists():
             shutil.rmtree(repo_dir)
+
+        if "com.committeeofzero.installer" not in excluded_packages:
+            prepare_maintenance_tool_data(tmp)
 
         generate_repository(bin_dir, repo_dir, excluded_packages)
 
