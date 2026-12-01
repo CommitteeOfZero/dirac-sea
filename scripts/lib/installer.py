@@ -257,7 +257,7 @@ def build_installer(
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        if(not online_only and not skip_download):
+        if(not skip_download):
             assets = download_assets(tmp, excluded_packages)
         installer_mode = "--online-only" if online_only else "--hybrid"
         output_name = "ImpactoInstallerWeb" if online_only else "ImpactoInstaller"
