@@ -29,26 +29,26 @@ def prepare_maintenance_tool_data(tmp: Path):
     data_dir = PACKAGES_DIR / "com.committeeofzero.installer" / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
 
+    config_path = CONFIG_DIR / "config.xml"
+    tree = ET.parse(config_path)
+    maintenance_tool_name = tree.getroot().findtext("MaintenanceToolName")
+    if not maintenance_tool_name:
+        raise RuntimeError(f"No MaintenanceToolName found in {config_path}")
+
+    maintenance_tool_dir = tmp / "maintenance-tool"
+    maintenance_tool_dir.mkdir()
+    run([
+        ifw.ifw_bin() / "binarycreator",
+        "-c", config_path,
+        "-t", installer_base(),
+        "-r", KOFUNA_DIR / "kofuna.qrc",
+        "--create-maintenancetool",
+    ], cwd=maintenance_tool_dir)
+
     if platform.system() == "Darwin":
         architecture = platform.machine()
         if architecture not in ("arm64", "x86_64"):
             raise RuntimeError(f"Unsupported macOS architecture: {architecture}")
-
-        config_path = CONFIG_DIR / "config.xml"
-        tree = ET.parse(config_path)
-        maintenance_tool_name = tree.getroot().findtext("MaintenanceToolName")
-        if not maintenance_tool_name:
-            raise RuntimeError(f"No MaintenanceToolName found in {config_path}")
-
-        maintenance_tool_dir = tmp / "maintenance-tool"
-        maintenance_tool_dir.mkdir()
-        run([
-            ifw.ifw_bin() / "binarycreator",
-            "-c", config_path,
-            "-t", installer_base(),
-            "-r", KOFUNA_DIR / "kofuna.qrc",
-            "--create-maintenancetool",
-        ], cwd=maintenance_tool_dir)
 
         maintenance_tool_app = maintenance_tool_dir / f"{maintenance_tool_name}.app"
         if not maintenance_tool_app.is_dir():
@@ -62,10 +62,13 @@ def prepare_maintenance_tool_data(tmp: Path):
             (updater, data_dir / f"{updater.name}-{architecture}"),
         ]
     else:
-        source = installer_base()
+        executable_name = maintenance_tool_name
+        if platform.system() == "Windows":
+            executable_name += ".exe"
+        source = maintenance_tool_dir / executable_name
         if not source.is_file():
-            raise RuntimeError(f"Missing installerbase at {source}")
-        destinations = [(source, data_dir / source.name)]
+            raise RuntimeError(f"Maintenance tool executable not created at {source}")
+        destinations = [(source, data_dir / installer_base().name)]
 
     update_resource_dir = tmp / "update-resource"
     update_resource_dir.mkdir()
