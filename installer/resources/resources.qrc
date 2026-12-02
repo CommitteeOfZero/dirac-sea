@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/resources/">
         <file>chlcc_header.png</file>
+        <file>cclcc_header.png</file>
     </qresource>
 </RCC>
