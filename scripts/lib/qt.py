@@ -24,13 +24,13 @@ def qt_script(name):
         return common.QT / f"{name}.bat"
     return common.QT / name
 
-def init_qt():
+def init_qt(rebuild=False):
 
     common.run(
         [
             str(qt_script("init-repository")),
             f"--module-subset={QT_MODULES}",
-        ],
+        ] + (["-f"] if rebuild else []),
         cwd=common.QT,
     )
 

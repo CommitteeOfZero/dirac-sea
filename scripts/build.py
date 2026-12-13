@@ -30,14 +30,15 @@ def main():
   qt.set_qt_prefix(args.qt_ifw_dir)
       
   if not args.stage == "installer":
-    common.run(["git", "submodule", "update", "--init"], cwd=common.ROOT)
+    common.run(["git", "submodule", "update", "--init", "--", ":!qt"], cwd=common.ROOT)
+    common.run(["git", "submodule", "update", "--init", "--depth", "1", "--", "qt"], cwd=common.ROOT)
 
   if args.stage in ("vcpkg", "all"):
       vcpkg.init_vcpkg()
       vcpkg.install_dependencies()
 
   if args.stage in ("qt", "all"):
-      qt.init_qt()
+      qt.init_qt(rebuild=args.rebuild_qt)
       qt.build_qt(rebuild=args.rebuild_qt, symbols=args.symbols)
       print(f"QT will be installed to {qt.qt_prefix()}")
 
