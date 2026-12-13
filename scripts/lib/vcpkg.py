@@ -10,6 +10,7 @@ VCPKG_DEPS = [
     "bzip2",
     "liblzma",
     "zlib",
+    "ffmpeg",
 ]
 
 def vcpkg_exe():

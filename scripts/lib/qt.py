@@ -6,7 +6,8 @@ from . import vcpkg
 
 QT_PREFIX = Path()
 
-QT_MODULES = "qtbase,qtdeclarative,qttools,qttranslations,qt5compat"
+QT_MODULES = "qtbase,qtdeclarative,qttools,qttranslations,qt5compat,qtmultimedia"
+QT_SKIP_MODULES = "qtquick3d,qtquicktimeline"
 
 def set_qt_prefix(new_prefix: str):
     global QT_PREFIX
@@ -25,11 +26,11 @@ def qt_script(name):
     return common.QT / name
 
 def init_qt(rebuild=False):
-
+    excluded = ",".join(f"-{m}" for m in QT_SKIP_MODULES.split(","))
     common.run(
         [
             str(qt_script("init-repository")),
-            f"--module-subset={QT_MODULES}",
+            f"--module-subset={QT_MODULES},{excluded}",
         ] + (["-f"] if rebuild else []),
         cwd=common.QT,
     )
@@ -49,6 +50,18 @@ def patch_qt_mac_arm(qt_src_dir: Path) -> None:
   )
   qyieldcpu_h.write_text(content, encoding='utf-8')
 
+def patch_qt_ffmpeg_find_module(qt_src_dir: Path) -> None:
+  # Workaround for QTBUG-115052: FindFFmpeg.cmake passes bare library names
+  # instead of full paths, producing broken -lavformat.lib flags in .prl files 
+  # which results in a double .lib extension.
+  # https://qt-project.atlassian.net/browse/QTBUG-115052?focusedCommentId=2501085
+  find_ffmpeg = qt_src_dir.joinpath('qtmultimedia', 'cmake', 'FindFFmpeg.cmake')
+  content = find_ffmpeg.read_text(encoding='utf-8')
+  old = 'target_link_libraries(${_target} INTERFACE "${${_component}_LIBRARY_NAME}")'
+  new = 'target_link_libraries(${_target} INTERFACE "${${_component}_LIBRARY}")'
+  if old in content:
+    find_ffmpeg.write_text(content.replace(old, new), encoding='utf-8')
+
 def build_qt(rebuild=False, symbols = False):
     qmake = qt_prefix() / "bin" / common.exe("qmake")
 
@@ -60,6 +73,8 @@ def build_qt(rebuild=False, symbols = False):
 
     if(platform.system() == "Darwin" and platform.machine() == "arm64"):
         patch_qt_mac_arm(common.QT)
+
+    patch_qt_ffmpeg_find_module(common.QT)
 
     qt_build_dir().mkdir(parents=True, exist_ok=True)
         
@@ -110,18 +125,22 @@ def build_qt(rebuild=False, symbols = False):
         "-confirm-license",
 
         "-submodules", QT_MODULES,
+        "-skip", QT_SKIP_MODULES,
 
         "-nomake", "examples",
 
         "-nomake", "tests",
 
         "-no-sql-sqlite", 
-        "-no-qml-debug"
+        "-no-qml-debug",
+
+        "-ffmpeg-dir", f"{vcpkg_prefix}",
     ]
     args.extend(extra_configure_args)
     args.extend([
         "--",
         f"-DOPENSSL_ROOT_DIR={vcpkg_prefix}",
+        "-DFEATURE_spatialaudio_quick3d=OFF",
     ])
 
     common.run(args,cwd=qt_build_dir())
