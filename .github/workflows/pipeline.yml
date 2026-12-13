@@ -65,7 +65,18 @@ jobs:
             libxi-dev \
             libxkbcommon-dev \
             libxkbcommon-x11-dev \
-            libxrender-dev
+            libxrender-dev \
+            nasm
+
+      # homebrew is deprecated on macOS Intel
+      - name: Install macOS Intel Deps
+        if: matrix.os == 'macos-15-intel'
+        run: |
+          curl -fsSL https://www.nasm.us/pub/nasm/releasebuilds/3.02/macosx/nasm-3.02-macosx.zip -o /tmp/nasm.zip
+          unzip -q /tmp/nasm.zip -d /tmp/nasm
+          sudo mkdir -p /usr/local/bin
+          sudo install -m 755 /tmp/nasm/nasm-3.02/nasm /usr/local/bin/nasm
+          rm -rf /tmp/nasm /tmp/nasm.zip
 
       - name: Resolve cache key inputs
         id: keys
