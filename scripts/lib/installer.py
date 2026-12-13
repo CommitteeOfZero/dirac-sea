@@ -290,8 +290,10 @@ def build_installer(
         install_excluded_packages = ",".join(install_excluded_packages)
 
         if local:
-            config_dir = tmp
+            config_dir = tmp / "config"
             shutil.copytree(CONFIG_DIR, config_dir, dirs_exist_ok=True)
+            shutil.copytree(KOFUNA_DIR, tmp / "kofuna", dirs_exist_ok=True)
+            shutil.copytree(RESOURCES_DIR, tmp / "resources", dirs_exist_ok=True)
 
             config = config_dir / "config.xml"
             config.write_text(
