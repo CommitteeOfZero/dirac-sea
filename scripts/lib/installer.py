@@ -45,9 +45,11 @@ def prepare_maintenance_tool_data(tmp: Path, config_path: Path):
         ifw.ifw_bin() / "binarycreator",
         "-c", config_path,
         "-t", installer_base(),
-        "-r", INSTALLER_RESOURCES,
         "--create-maintenancetool",
     ], cwd=maintenance_tool_dir)
+
+    payload_dir = tmp / "maintenance-payload"
+    payload_dir.mkdir()
 
     if platform.system() == "Darwin":
         architecture = platform.machine()
@@ -62,8 +64,8 @@ def prepare_maintenance_tool_data(tmp: Path, config_path: Path):
         if not updater.is_file():
             raise RuntimeError(f"Missing maintenance tool updater at {updater}")
         destinations = [
-            (maintenance_tool_app, data_dir / f"{maintenance_tool_name}-{architecture}.app"),
-            (updater, data_dir / f"{updater.name}-{architecture}"),
+            (maintenance_tool_app, payload_dir / f"{maintenance_tool_name}-{architecture}.app"),
+            (updater, payload_dir / f"{updater.name}-{architecture}"),
         ]
     else:
         executable_name = maintenance_tool_name
@@ -72,7 +74,7 @@ def prepare_maintenance_tool_data(tmp: Path, config_path: Path):
         source = maintenance_tool_dir / executable_name
         if not source.is_file():
             raise RuntimeError(f"Maintenance tool executable not created at {source}")
-        destinations = [(source, data_dir / installer_base().name)]
+        destinations = [(source, payload_dir / installer_base().name)]
 
     update_resource_dir = tmp / "update-resource"
     update_resource_dir.mkdir()
@@ -80,18 +82,13 @@ def prepare_maintenance_tool_data(tmp: Path, config_path: Path):
         ifw.ifw_bin() / "binarycreator",
         "-c", config_path,
         "-p", PACKAGES_DIR,
+        "-r", INSTALLER_RESOURCES,
         "-rcc",
     ], cwd=update_resource_dir)
     update_resource = update_resource_dir / "update.rcc"
     if not update_resource.is_file():
         raise RuntimeError(f"Update resource not created at {update_resource}")
-    destinations.append((update_resource, data_dir / update_resource.name))
-
-    for _, path in destinations:
-        if path.is_dir():
-            shutil.rmtree(path)
-        elif path.exists():
-            path.unlink()
+    destinations.append((update_resource, payload_dir / update_resource.name))
 
     for source, destination in destinations:
         if source.is_dir():
