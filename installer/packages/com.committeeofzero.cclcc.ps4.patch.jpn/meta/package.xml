@@ -3,16 +3,16 @@
     <Name>com.committeeofzero.cclcc.ps4.patch.jpn</Name>
     <DisplayName>C;C LCC Japanese Patch (PS4)</DisplayName>
     <Description>Patch providing bonus features and quality-of-life improvements for the Japanese edition of CHAOS;CHILD Love Chu☆Chu!!</Description>
-    <Version>2026.11.27</Version>
-    <ReleaseDate>2026-11-27</ReleaseDate>
+    <Version>2026.12.19</Version>
+    <ReleaseDate>2026-12-19</ReleaseDate>
     <Dependencies>com.committeeofzero.cclcc.ps4.assets</Dependencies>
     <Default>false</Default>
     <Script>installscript.qs</Script>
     <SortingPriority>2</SortingPriority>
     <DownloadableArchives>
         <Archive>
-            <Path>cclcc-japanese.zip</Path>
-            <Url>https://github.com/CommitteeOfZero/impacto-patch/releases/download/v2026.11.27/cclcc-japanese.zip</Url>
+            <Path>cclcc-ps4-japanese.zip</Path>
+            <Url>https://github.com/CommitteeOfZero/impacto-patch/releases/download/v2026.12.19/cclcc-ps4-japanese.zip</Url>
         </Archive>
     </DownloadableArchives>
 </Package>

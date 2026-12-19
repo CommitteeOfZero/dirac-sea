@@ -3,8 +3,8 @@
     <Name>com.committeeofzero.chlcc.ps3.patch.eng</Name>
     <DisplayName>C;H LCC English Patch (PS3)</DisplayName>
     <Description>Patch providing the English translation along with bonus features and quality-of-life improvements for CHAOS;HEAD Love Chu☆Chu!</Description>
-    <Version>1.0.2</Version>
-    <ReleaseDate>2026-10-29</ReleaseDate>
+    <Version>2026.12.20</Version>
+    <ReleaseDate>2026-12-20</ReleaseDate>
     <Dependencies>com.committeeofzero.chlcc.ps3.assets</Dependencies>
     <Default>false</Default>
     <Script>installscript.qs</Script>
