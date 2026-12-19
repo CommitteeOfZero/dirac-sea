@@ -61,6 +61,10 @@ function EnteredPlatformSelection() {
 Component.prototype.createOperations = function () {
     component.createOperations();
 
+    if (installer.value("Platform") !== "desktop") {
+        return;
+    }
+
     if (systemInfo.productType == "macos") {
         const architecture = systemInfo.currentCpuArchitecture;
         const extractedDataPath = installer.versionMatches(component.ifwVersion, "<4.8.0")
@@ -91,6 +95,10 @@ Component.prototype.createOperations = function () {
 // Update the updater executable
 Component.prototype.onInstallationStarted = function () {
     if (component.updateRequested() || component.installationRequested()) {
+        if (installer.value("Platform") !== "desktop") {
+            return;
+        }
+
         let updateResourceFilePath = installer.value("TargetDir");
         if (systemInfo.productType == "windows") {
             component.installerbaseBinaryPath = "@TargetDir@/installerbase.exe";
@@ -111,13 +119,21 @@ Component.prototype.onInstallationStarted = function () {
 }
 
 Component.prototype.createOperationsForArchive = function (archive) {
+    if (installer.value("Platform") !== "desktop") {
+        return;
+    }
+
+    if (!archive.endsWith(`${GetTargetPlatformComponent()}.7z`)) {
+        return;
+    }
+
     // IFW versions 4.8.1 onwards supports extracting the maintenance tool to a folder.
     // It is a good practice to extract the maintenance tool to a folder in macOs, so
     // it won't interfere the current running maintenance tool. As the last step of the
     // installation, IFW will move the maintenance tool to the root of the installation.
     // Windows is using deferred update for the maintenance tool, and Linux inode.
     if (installer.versionMatches(component.ifwVersion, "<4.8.0") || (installer.value("os") != "mac"))
-        component.createOperationsForArchive(archive)
+        component.createOperationsForArchive(archive);
     else
         component.addOperation("Extract", archive, "@TargetDir@/tmpMaintenanceToolApp");
 }

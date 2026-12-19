@@ -28,11 +28,25 @@ def installer_base() -> Path:
     return ifw.ifw_bin() / installer_base_name
 
 
-def prepare_maintenance_tool_data(tmp: Path):
+def platform_archive_name() -> str:
+    if platform.system() == "Windows":
+        return "windows.7z"
+    if platform.system() == "Darwin":
+        architecture = platform.machine()
+        if architecture == "arm64":
+            return "macos_arm64.7z"
+        if architecture == "x86_64":
+            return "macos_x64.7z"
+        raise RuntimeError(f"Unsupported macOS architecture: {architecture}")
+    return "linux.7z"
+
+
+def prepare_maintenance_tool_data(tmp: Path, config_path: Path):
     data_dir = PACKAGES_DIR / "com.committeeofzero.installer" / "data"
+    if data_dir.exists():
+        shutil.rmtree(data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    config_path = CONFIG_DIR / "config.xml"
     tree = ET.parse(config_path)
     maintenance_tool_name = tree.getroot().findtext("MaintenanceToolName")
     if not maintenance_tool_name:
@@ -44,9 +58,11 @@ def prepare_maintenance_tool_data(tmp: Path):
         ifw.ifw_bin() / "binarycreator",
         "-c", config_path,
         "-t", installer_base(),
-        "-r", INSTALLER_RESOURCES,
         "--create-maintenancetool",
     ], cwd=maintenance_tool_dir)
+
+    payload_dir = tmp / "maintenance-payload"
+    payload_dir.mkdir()
 
     if platform.system() == "Darwin":
         architecture = platform.machine()
@@ -61,8 +77,8 @@ def prepare_maintenance_tool_data(tmp: Path):
         if not updater.is_file():
             raise RuntimeError(f"Missing maintenance tool updater at {updater}")
         destinations = [
-            (maintenance_tool_app, data_dir / f"{maintenance_tool_name}-{architecture}.app"),
-            (updater, data_dir / f"{updater.name}-{architecture}"),
+            (maintenance_tool_app, payload_dir / f"{maintenance_tool_name}-{architecture}.app"),
+            (updater, payload_dir / f"{updater.name}-{architecture}"),
         ]
     else:
         executable_name = maintenance_tool_name
@@ -71,32 +87,35 @@ def prepare_maintenance_tool_data(tmp: Path):
         source = maintenance_tool_dir / executable_name
         if not source.is_file():
             raise RuntimeError(f"Maintenance tool executable not created at {source}")
-        destinations = [(source, data_dir / installer_base().name)]
+        destinations = [(source, payload_dir / installer_base().name)]
 
     update_resource_dir = tmp / "update-resource"
     update_resource_dir.mkdir()
     run([
         ifw.ifw_bin() / "binarycreator",
-        "-c", CONFIG_DIR / "config.xml",
+        "-c", config_path,
         "-p", PACKAGES_DIR,
+        "-r", INSTALLER_RESOURCES,
         "-rcc",
     ], cwd=update_resource_dir)
     update_resource = update_resource_dir / "update.rcc"
     if not update_resource.is_file():
         raise RuntimeError(f"Update resource not created at {update_resource}")
-    destinations.append((update_resource, data_dir / update_resource.name))
-
-    for _, path in destinations:
-        if path.is_dir():
-            shutil.rmtree(path)
-        elif path.exists():
-            path.unlink()
+    destinations.append((update_resource, payload_dir / update_resource.name))
 
     for source, destination in destinations:
         if source.is_dir():
             shutil.copytree(source, destination)
         else:
             shutil.copy2(source, destination)
+
+    archive_path = data_dir / platform_archive_name()
+    payload_items = [p.name for p in payload_dir.iterdir()]
+    run([
+        ifw.ifw_bin() / "archivegen",
+        archive_path,
+        *payload_items,
+    ], cwd=payload_dir)
 
 
 def run(cmd, **kwargs):
@@ -272,8 +291,21 @@ def build_installer(
         if repo_dir.exists():
             shutil.rmtree(repo_dir)
 
+        if local:
+            config_dir = tmp / "config"
+            shutil.copytree(CONFIG_DIR, config_dir, dirs_exist_ok=True)
+            shutil.copytree(KOFUNA_DIR, tmp / "kofuna", dirs_exist_ok=True)
+            shutil.copytree(RESOURCES_DIR, tmp / "resources", dirs_exist_ok=True)
+
+            config = config_dir / "config.xml"
+            config.write_text(
+                patch_config_xml_local(CONFIG_DIR / "config.xml", repo_dir)
+            )
+        else:
+            config = CONFIG_DIR / "config.xml"
+
         if "com.committeeofzero.installer" not in excluded_packages:
-            prepare_maintenance_tool_data(tmp)
+            prepare_maintenance_tool_data(tmp, config)
 
         generate_repository(bin_dir, repo_dir, excluded_packages)
 
@@ -288,19 +320,6 @@ def build_installer(
             install_excluded_packages.append("com.committeeofzero.impacto.macos_x64")
 
         install_excluded_packages = ",".join(install_excluded_packages)
-
-        if local:
-            config_dir = tmp / "config"
-            shutil.copytree(CONFIG_DIR, config_dir, dirs_exist_ok=True)
-            shutil.copytree(KOFUNA_DIR, tmp / "kofuna", dirs_exist_ok=True)
-            shutil.copytree(RESOURCES_DIR, tmp / "resources", dirs_exist_ok=True)
-
-            config = config_dir / "config.xml"
-            config.write_text(
-                patch_config_xml_local(CONFIG_DIR / "config.xml", repo_dir)
-            )
-        else:
-            config = CONFIG_DIR / "config.xml"
 
         dist = common.ROOT / "dist"
         dist.mkdir(parents=True, exist_ok=True)
