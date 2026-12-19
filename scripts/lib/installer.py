@@ -30,6 +30,8 @@ def installer_base() -> Path:
 
 def prepare_maintenance_tool_data(tmp: Path):
     data_dir = PACKAGES_DIR / "com.committeeofzero.installer" / "data"
+    if data_dir.exists():
+        shutil.rmtree(data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
 
     config_path = CONFIG_DIR / "config.xml"
