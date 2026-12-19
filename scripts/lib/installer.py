@@ -28,6 +28,19 @@ def installer_base() -> Path:
     return ifw.ifw_bin() / installer_base_name
 
 
+def platform_archive_name() -> str:
+    if platform.system() == "Windows":
+        return "windows.7z"
+    if platform.system() == "Darwin":
+        architecture = platform.machine()
+        if architecture == "arm64":
+            return "macos_arm64.7z"
+        if architecture == "x86_64":
+            return "macos_x64.7z"
+        raise RuntimeError(f"Unsupported macOS architecture: {architecture}")
+    return "linux.7z"
+
+
 def prepare_maintenance_tool_data(tmp: Path, config_path: Path):
     data_dir = PACKAGES_DIR / "com.committeeofzero.installer" / "data"
     if data_dir.exists():
@@ -95,6 +108,14 @@ def prepare_maintenance_tool_data(tmp: Path, config_path: Path):
             shutil.copytree(source, destination)
         else:
             shutil.copy2(source, destination)
+
+    archive_path = data_dir / platform_archive_name()
+    payload_items = [p.name for p in payload_dir.iterdir()]
+    run([
+        ifw.ifw_bin() / "archivegen",
+        archive_path,
+        *payload_items,
+    ], cwd=payload_dir)
 
 
 def run(cmd, **kwargs):

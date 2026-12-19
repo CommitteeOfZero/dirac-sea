@@ -92,3 +92,4 @@ dist
 
 updates
 installer/packages/com.committeeofzero.installer/data/update.rcc
+installer/packages/com.committeeofzero.installer/data/*.7z
