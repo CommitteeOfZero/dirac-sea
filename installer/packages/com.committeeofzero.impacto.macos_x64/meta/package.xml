@@ -9,8 +9,8 @@
     <SortingPriority>1000</SortingPriority>
     <DownloadableArchives>
         <Archive>
-            <Path>impacto-macos_x64-1.0.0-ad202045b2b20cbd4ab1b3ad504a68959f2d6b5a.zip</Path>
-            <Url>https://github.com/CommitteeOfZero/impacto/releases/download/1.0.0/impacto-macos_x64-1.0.0-ad202045b2b20cbd4ab1b3ad504a68959f2d6b5a.zip</Url>
+            <Path>impacto-macos_x64-1.0.0-dev.1240-3f79be099fa786a4e41a49f535332bc337f3b6ce.zip</Path>
+            <Url>https://github.com/CommitteeOfZero/impacto/releases/download/1.0.0-dev.1240/impacto-macos_x64-1.0.0-dev.1240-3f79be099fa786a4e41a49f535332bc337f3b6ce.zip</Url>
         </Archive>
     </DownloadableArchives>
 </Package>
