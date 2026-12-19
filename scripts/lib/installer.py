@@ -28,13 +28,12 @@ def installer_base() -> Path:
     return ifw.ifw_bin() / installer_base_name
 
 
-def prepare_maintenance_tool_data(tmp: Path):
+def prepare_maintenance_tool_data(tmp: Path, config_path: Path):
     data_dir = PACKAGES_DIR / "com.committeeofzero.installer" / "data"
     if data_dir.exists():
         shutil.rmtree(data_dir)
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    config_path = CONFIG_DIR / "config.xml"
     tree = ET.parse(config_path)
     maintenance_tool_name = tree.getroot().findtext("MaintenanceToolName")
     if not maintenance_tool_name:
@@ -79,7 +78,7 @@ def prepare_maintenance_tool_data(tmp: Path):
     update_resource_dir.mkdir()
     run([
         ifw.ifw_bin() / "binarycreator",
-        "-c", CONFIG_DIR / "config.xml",
+        "-c", config_path,
         "-p", PACKAGES_DIR,
         "-rcc",
     ], cwd=update_resource_dir)
@@ -274,8 +273,21 @@ def build_installer(
         if repo_dir.exists():
             shutil.rmtree(repo_dir)
 
+        if local:
+            config_dir = tmp / "config"
+            shutil.copytree(CONFIG_DIR, config_dir, dirs_exist_ok=True)
+            shutil.copytree(KOFUNA_DIR, tmp / "kofuna", dirs_exist_ok=True)
+            shutil.copytree(RESOURCES_DIR, tmp / "resources", dirs_exist_ok=True)
+
+            config = config_dir / "config.xml"
+            config.write_text(
+                patch_config_xml_local(CONFIG_DIR / "config.xml", repo_dir)
+            )
+        else:
+            config = CONFIG_DIR / "config.xml"
+
         if "com.committeeofzero.installer" not in excluded_packages:
-            prepare_maintenance_tool_data(tmp)
+            prepare_maintenance_tool_data(tmp, config)
 
         generate_repository(bin_dir, repo_dir, excluded_packages)
 
@@ -290,19 +302,6 @@ def build_installer(
             install_excluded_packages.append("com.committeeofzero.impacto.macos_x64")
 
         install_excluded_packages = ",".join(install_excluded_packages)
-
-        if local:
-            config_dir = tmp / "config"
-            shutil.copytree(CONFIG_DIR, config_dir, dirs_exist_ok=True)
-            shutil.copytree(KOFUNA_DIR, tmp / "kofuna", dirs_exist_ok=True)
-            shutil.copytree(RESOURCES_DIR, tmp / "resources", dirs_exist_ok=True)
-
-            config = config_dir / "config.xml"
-            config.write_text(
-                patch_config_xml_local(CONFIG_DIR / "config.xml", repo_dir)
-            )
-        else:
-            config = CONFIG_DIR / "config.xml"
 
         dist = common.ROOT / "dist"
         dist.mkdir(parents=True, exist_ok=True)
