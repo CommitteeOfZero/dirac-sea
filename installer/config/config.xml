@@ -15,7 +15,7 @@
     <ControlScript>controller.qs</ControlScript>
     <WizardStyle>Modern</WizardStyle>
     <WizardDefaultWidth>800</WizardDefaultWidth>
-    <WizardDefaultHeight>600</WizardDefaultHeight>
+    <WizardDefaultHeight>620</WizardDefaultHeight>
     <StyleSheet>../kofuna/style.qss</StyleSheet>
     <InstallerApplicationIcon>../resources/icon</InstallerApplicationIcon>
     <InstallerWindowIcon>../resources/icon</InstallerWindowIcon>

@@ -3,5 +3,6 @@
         <file>chlcc_header.png</file>
         <file>cclcc_header.png</file>
         <file>bgm.m4a</file>
+        <file>welcome.md</file>
     </qresource>
 </RCC>

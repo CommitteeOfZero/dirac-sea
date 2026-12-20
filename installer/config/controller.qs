@@ -1,3 +1,5 @@
+let welcomeMarkdown;
+
 function Controller() {
     installer.setDefaultPageVisible(QInstaller.TargetDirectory, false);
 
@@ -9,6 +11,22 @@ function Controller() {
             music.setVolume(0.25);
             gui.showMuteButton(true);
         }
+    }
+}
+
+Controller.prototype.IntroductionPageCallback = function () {
+    const widget = gui.currentPageWidget();
+    if (widget == null) {
+        return;
+    }
+    if (welcomeMarkdown || !installer.isInstaller()) return;
+
+    welcomeMarkdown = installer.readFile(":/resources/welcome.md", "UTF-8");
+
+    if (widget.MessageLabel.text !== welcomeMarkdown) {
+        widget.MessageLabel.textFormat = 3;
+        widget.MessageLabel.openExternalLinks = true;
+        widget.MessageLabel.setText(welcomeMarkdown);
     }
 }
 
