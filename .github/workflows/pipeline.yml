@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
       rebuild_ifw:
-        description: "Force clean IFW build (ignore IFW object cache)"
+        description: "Force IFW rebuild (ignore/bypass IFW cache)"
         type: boolean
         default: false
       publish_release:
@@ -85,6 +85,7 @@ jobs:
         run: |
           echo "vcpkg_sha=$(git -C vcpkg rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "qt_sha=$(git -C qt rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "ifw_sha=$(git -C installer-framework rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       # vcpkg installed packages
       - name: Restore vcpkg cache
@@ -94,7 +95,7 @@ jobs:
           path: |
             vcpkg/installed
             vcpkg/packages
-          key: vcpkg-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.vcpkg_sha }}-${{ hashFiles('scripts/lib/common.py', 'scripts/lib/vcpkg.py') }}
+          key: vcpkg-${{ matrix.os }}-${{ runner.arch }}-${{ steps.keys.outputs.vcpkg_sha }}-${{ hashFiles('scripts/lib/common.py', 'scripts/lib/vcpkg.py') }}
 
       - name: Build vcpkg deps
         if: steps.vcpkg-cache.outputs.cache-hit != 'true'
@@ -121,7 +122,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: dist/qt-static
-          key: qt-${{ runner.os }}-${{ runner.arch }}-${{ steps.keys.outputs.qt_sha }}-${{ hashFiles('scripts/lib/common.py', 'scripts/lib/qt.py') }}
+          key: qt-${{ matrix.os }}-${{ runner.arch }}-${{ steps.keys.outputs.qt_sha }}-${{ hashFiles('scripts/lib/common.py', 'scripts/lib/qt.py') }}
 
       - name: Build Qt
         if: steps.qt-cache.outputs.cache-hit != 'true'
@@ -135,24 +136,36 @@ jobs:
           key: ${{ steps.qt-cache.outputs.cache-primary-key }}
 
       # IFW.
-      - name: Restore IFW build cache
-        if: steps.qt-cache.outputs.cache-hit == 'true' && github.event.inputs.rebuild_ifw != 'true'
+      - name: Restore IFW cache
+        id: ifw-cache
+        if: steps.vcpkg-cache.outputs.cache-hit == 'true' && steps.qt-cache.outputs.cache-hit == 'true' && github.event.inputs.rebuild_ifw != 'true'
         uses: actions/cache/restore@v4
         with:
-          path: build/ifw
-          key: ifw-obj-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
-          restore-keys: |
-            ifw-obj-${{ runner.os }}-${{ runner.arch }}-
+          path: |
+            dist/qt-static/bin/archivegen*
+            dist/qt-static/bin/binarycreator*
+            dist/qt-static/bin/devtool*
+            dist/qt-static/bin/installerbase*
+            dist/qt-static/bin/repogen*
+            dist/qt-static/bin/maintenanceToolUpdater*
+          key: ifw-${{ matrix.os }}-${{ runner.arch }}-${{ steps.keys.outputs.ifw_sha }}-${{ steps.keys.outputs.qt_sha }}-${{ steps.keys.outputs.vcpkg_sha }}-${{ hashFiles('scripts/lib/common.py', 'scripts/lib/vcpkg.py', 'scripts/lib/qt.py', 'scripts/lib/ifw.py') }}
 
       - name: Build IFW
+        if: steps.ifw-cache.outputs.cache-hit != 'true'
         run: python3 scripts/build.py --stage ifw
 
-      - name: Save IFW build cache
-        if: always()
+      - name: Save IFW cache
+        if: steps.ifw-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: build/ifw
-          key: ifw-obj-${{ runner.os }}-${{ runner.arch }}-${{ github.sha }}
+          path: |
+            dist/qt-static/bin/archivegen*
+            dist/qt-static/bin/binarycreator*
+            dist/qt-static/bin/devtool*
+            dist/qt-static/bin/installerbase*
+            dist/qt-static/bin/repogen*
+            dist/qt-static/bin/maintenanceToolUpdater*
+          key: ifw-${{ matrix.os }}-${{ runner.arch }}-${{ steps.keys.outputs.ifw_sha }}-${{ steps.keys.outputs.qt_sha }}-${{ steps.keys.outputs.vcpkg_sha }}-${{ hashFiles('scripts/lib/common.py', 'scripts/lib/vcpkg.py', 'scripts/lib/qt.py', 'scripts/lib/ifw.py') }}
 
       # Installer
       - name: Build online-only installer
