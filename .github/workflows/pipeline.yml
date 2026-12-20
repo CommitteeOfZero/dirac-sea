@@ -202,6 +202,15 @@ jobs:
               mv "$source" "$destination"
             fi
           done
+
+      - name: Archive Linux installer
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          binary="ImpactoInstallerWeb-${{ runner.os }}-${{ runner.arch }}"
+          chmod +x "dist/${binary}"
+          tar -czf "dist/${binary}.tar.gz" -C dist "${binary}"
+          rm "dist/${binary}"
  
       - name: Upload web installer
         uses: actions/upload-artifact@v4
