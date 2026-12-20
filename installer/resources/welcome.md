@@ -7,12 +7,12 @@ This installer installs the Impacto visual novel reimplementation engine, along 
 
 &nbsp;
 
-To run games supported by Impacto, you will need to provide your own dump of the original game files, see instructions here:  
+To run a game supported by Impacto, you will need to provide your own dump of the original game files. See instructions here:  
 https://sonome.dareno.me/projects/lccdp-dumping-guide.html
 
 &nbsp;
 
-Currently Impacto only supports the PS3 version of CHAOS;HEAD Love Chu☆Chu! and the PS4 version of CHAOS;CHILD Love Chu☆Chu!! but more are planned for a future update.
+Currently, Impacto only supports the PS3 version of CHAOS;HEAD Love Chu☆Chu! and the PS4 version of CHAOS;CHILD Love Chu☆Chu!!, but more are planned for a future update.
 
 &nbsp;
 
