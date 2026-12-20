@@ -1,0 +1,236 @@
+<Updates>
+ <ApplicationName>{AnyApplication}</ApplicationName>
+ <ApplicationVersion>1.0.0</ApplicationVersion>
+ <Checksum>true</Checksum>
+ <PackageUpdate>
+  <Name>com.committeeofzero.cclcc.ps4</Name>
+  <DisplayName>CHAOS;CHILD Love Chu☆Chu!! (PS4)</DisplayName>
+  <Description>Support for the PS4 version of CHAOS;CHILD Love Chu☆Chu!!</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <ExpandedByDefault>true</ExpandedByDefault>
+  <UpdateFile CompressedSize="0" OS="Any" UncompressedSize="0"/>
+  <SHA1>cedd56d94998eb06724070821639274b6838e2b7</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.cclcc.ps4.assets</Name>
+  <DisplayName>PlayStation 4 Assets</DisplayName>
+  <Description>Select this if you have assets from the PS4 version of CHAOS;CHILD Love Chu☆Chu!!</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Script>installscript.qs</Script>
+  <Dependencies>com.committeeofzero.impacto</Dependencies>
+  <UncompressedSize>5407345192</UncompressedSize>
+  <SortingPriority>3</SortingPriority>
+  <UpdateFile CompressedSize="0" OS="Any" UncompressedSize="5407345192"/>
+  <UserInterfaces>page.ui</UserInterfaces>
+  <SHA1>d18886c00105e7fba67e158227a8f4117f2427e4</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.cclcc.ps4.patch.eng</Name>
+  <DisplayName>C;C LCC English Patch (PS4)</DisplayName>
+  <Description>Patch providing the English translation along with bonus features and quality-of-life improvements for CHAOS;CHILD Love Chu☆Chu!!</Description>
+  <Version>2026.12.20</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Dependencies>com.committeeofzero.cclcc.ps4.assets</Dependencies>
+  <Default>false</Default>
+  <Script>installscript.qs</Script>
+  <SortingPriority>1</SortingPriority>
+  <UpdateFile CompressedSize="521780441" OS="Any" UncompressedSize="521734861"/>
+  <DownloadableArchives>
+   <Archive>
+    <Path>cclcc-ps4-english.zip</Path>
+    <Url>https://github.com/CommitteeOfZero/impacto-patch/releases/download/v2026.12.20/cclcc-ps4-english.zip</Url>
+   </Archive>
+  </DownloadableArchives>
+  <SHA1>3465b91d1fa82b976e1dce5249bb4bca114b13ca</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.cclcc.ps4.patch.jpn</Name>
+  <DisplayName>C;C LCC Japanese Patch (PS4)</DisplayName>
+  <Description>Patch providing bonus features and quality-of-life improvements for the Japanese edition of CHAOS;CHILD Love Chu☆Chu!!</Description>
+  <Version>2026.12.20</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Dependencies>com.committeeofzero.cclcc.ps4.assets</Dependencies>
+  <Default>false</Default>
+  <Script>installscript.qs</Script>
+  <SortingPriority>2</SortingPriority>
+  <UpdateFile CompressedSize="149829063" OS="Any" UncompressedSize="149815955"/>
+  <DownloadableArchives>
+   <Archive>
+    <Path>cclcc-ps4-japanese.zip</Path>
+    <Url>https://github.com/CommitteeOfZero/impacto-patch/releases/download/v2026.12.20/cclcc-ps4-japanese.zip</Url>
+   </Archive>
+  </DownloadableArchives>
+  <SHA1>71ad431b30682e47620f757939659bca72295b4b</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.chlcc.ps3</Name>
+  <DisplayName>CHAOS;HEAD Love Chu☆Chu! (PS3)</DisplayName>
+  <Description>Support for the PS3 version of CHAOS;HEAD Love Chu☆Chu!</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <ExpandedByDefault>true</ExpandedByDefault>
+  <UpdateFile CompressedSize="0" OS="Any" UncompressedSize="0"/>
+  <SHA1>87073469774957db10e909d99a878ccfe5e61b29</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.chlcc.ps3.assets</Name>
+  <DisplayName>PlayStation 3 Assets</DisplayName>
+  <Description>Select this if you have assets from the PS3 version of CHAOS;HEAD Love Chu☆Chu!</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Script>installscript.qs</Script>
+  <Dependencies>com.committeeofzero.impacto</Dependencies>
+  <UncompressedSize>5675221060</UncompressedSize>
+  <SortingPriority>3</SortingPriority>
+  <UpdateFile CompressedSize="0" OS="Any" UncompressedSize="5675221060"/>
+  <UserInterfaces>page.ui</UserInterfaces>
+  <SHA1>49781ff71d5c89ece7199d0ede6e1b236ec9c890</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.chlcc.ps3.patch.eng</Name>
+  <DisplayName>C;H LCC English Patch (PS3)</DisplayName>
+  <Description>Patch providing the English translation along with bonus features and quality-of-life improvements for CHAOS;HEAD Love Chu☆Chu!</Description>
+  <Version>2026.12.20</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Dependencies>com.committeeofzero.chlcc.ps3.assets</Dependencies>
+  <Default>false</Default>
+  <Script>installscript.qs</Script>
+  <SortingPriority>1</SortingPriority>
+  <UpdateFile CompressedSize="742410809" OS="Any" UncompressedSize="742377587"/>
+  <DownloadableArchives>
+   <Archive>
+    <Path>chlcc-ps3-english.zip</Path>
+    <Url>https://github.com/CommitteeOfZero/impacto-patch/releases/download/v2026.12.20/chlcc-ps3-english.zip</Url>
+   </Archive>
+  </DownloadableArchives>
+  <SHA1>2e167fbba6738a3fd1bfa9ad0c0b01737a2b1a76</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.chlcc.ps3.patch.jpn</Name>
+  <DisplayName>C;H LCC Japanese Patch (PS3)</DisplayName>
+  <Description>Patch providing bonus features and quality-of-life improvements for the Japanese edition of CHAOS;HEAD Love Chu☆Chu!</Description>
+  <Version>2026.12.20</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Dependencies>com.committeeofzero.chlcc.ps3.assets</Dependencies>
+  <Default>false</Default>
+  <Script>installscript.qs</Script>
+  <SortingPriority>2</SortingPriority>
+  <UpdateFile CompressedSize="691579682" OS="Any" UncompressedSize="691557986"/>
+  <DownloadableArchives>
+   <Archive>
+    <Path>chlcc-ps3-japanese.zip</Path>
+    <Url>https://github.com/CommitteeOfZero/impacto-patch/releases/download/v2026.12.20/chlcc-ps3-japanese.zip</Url>
+   </Archive>
+  </DownloadableArchives>
+  <SHA1>6b7580a6d562e3f10f2333ff3a70701f996679ea</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.impacto</Name>
+  <DisplayName>Impacto</DisplayName>
+  <Description>The reimplementation of the "MAGES." visual novel engine, on which the ports run.</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Script>installscript.qs</Script>
+  <ForcedInstallation>true</ForcedInstallation>
+  <UpdateFile CompressedSize="0" OS="Any" UncompressedSize="0"/>
+  <Licenses>
+   <License file="LICENSE.txt" name="Impacto"/>
+  </Licenses>
+  <SHA1>2000f28cb457be2d33d0efbab2bea1f11d3a851f</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.impacto.linux</Name>
+  <DisplayName>Impacto (Linux)</DisplayName>
+  <Description>Impacto support for Linux.</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Default>script</Default>
+  <Script>installscript.qs</Script>
+  <SortingPriority>1000</SortingPriority>
+  <UpdateFile CompressedSize="103012310" OS="Any" UncompressedSize="141454896"/>
+  <DownloadableArchives>
+   <Archive>
+    <Path>impacto-linux-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Path>
+    <Url>https://github.com/CommitteeOfZero/impacto/releases/download/1.0.0/impacto-linux-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Url>
+   </Archive>
+  </DownloadableArchives>
+  <SHA1>d58b5b474a537cd21dceaec0b12e7eadea7db900</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.impacto.macos_arm64</Name>
+  <DisplayName>Impacto (macOS ARM)</DisplayName>
+  <Description>Impacto support for macOS for Apple silicon devices.</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Default>script</Default>
+  <Script>installscript.qs</Script>
+  <SortingPriority>1000</SortingPriority>
+  <UpdateFile CompressedSize="99750495" OS="Any" UncompressedSize="134268354"/>
+  <DownloadableArchives>
+   <Archive>
+    <Path>impacto-macos_arm64-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Path>
+    <Url>https://github.com/CommitteeOfZero/impacto/releases/download/1.0.0/impacto-macos_arm64-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Url>
+   </Archive>
+  </DownloadableArchives>
+  <SHA1>ba74af0ebb1dca7eebb412a4fc849d2a9c5592e7</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.impacto.macos_x64</Name>
+  <DisplayName>Impacto (macOS Intel)</DisplayName>
+  <Description>Impacto support for macOS for Intel devices.</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Default>script</Default>
+  <Script>installscript.qs</Script>
+  <SortingPriority>1000</SortingPriority>
+  <UpdateFile CompressedSize="101341644" OS="Any" UncompressedSize="139397402"/>
+  <DownloadableArchives>
+   <Archive>
+    <Path>impacto-macos_x64-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Path>
+    <Url>https://github.com/CommitteeOfZero/impacto/releases/download/1.0.0/impacto-macos_x64-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Url>
+   </Archive>
+  </DownloadableArchives>
+  <SHA1>e1c340f19add97917f71eedccc7a4a44618ee315</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.impacto.windows</Name>
+  <DisplayName>Impacto (Windows)</DisplayName>
+  <Description>Impacto support for Windows.</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Default>script</Default>
+  <Script>installscript.qs</Script>
+  <SortingPriority>1000</SortingPriority>
+  <UpdateFile CompressedSize="98054726" OS="Any" UncompressedSize="128278719"/>
+  <DownloadableArchives>
+   <Archive>
+    <Path>impacto-windows-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Path>
+    <Url>https://github.com/CommitteeOfZero/impacto/releases/download/1.0.0/impacto-windows-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Url>
+   </Archive>
+  </DownloadableArchives>
+  <SHA1>f1e074853a1dc68188217e3491a2f0224e045a0c</SHA1>
+ </PackageUpdate>
+ <PackageUpdate>
+  <Name>com.committeeofzero.installer</Name>
+  <DisplayName>Installer</DisplayName>
+  <Description>Installer infrastructure</Description>
+  <Version>1.0.0</Version>
+  <ReleaseDate>2026-12-20</ReleaseDate>
+  <Essential>true</Essential>
+  <ForcedInstallation>true</ForcedInstallation>
+  <ForcedUpdate>true</ForcedUpdate>
+  <Virtual>true</Virtual>
+  <Script>installscript.qs</Script>
+  <UpdateFile CompressedSize="111959776" OS="Any" UncompressedSize="306259718"/>
+  <DownloadableArchives>linux.7z,macos_arm64.7z,macos_x64.7z,windows.7z</DownloadableArchives>
+  <UserInterfaces>targetDirectories.ui,targetDirectoriesMobile.ui,platformSelection.ui,updateWaitingRoom.ui</UserInterfaces>
+  <Licenses>
+   <License file="LICENSE.txt" name="Dirac Sea"/>
+  </Licenses>
+  <SHA1>73942e6fb8df326b4dea5fbe6d92d3221f4d1bce</SHA1>
+ </PackageUpdate>
+ <SHA1>b64cde62449ab9767f7e9bde37535baa5d83591f</SHA1>
+ <MetadataName>2026-12-20-1949_meta.7z</MetadataName>
+</Updates>
