@@ -11,3 +11,4 @@
 [submodule "installer/kofuna"]
 	path = installer/kofuna
 	url = https://github.com/committeeOfZero/kofuna
+	branch = dirac-sea
