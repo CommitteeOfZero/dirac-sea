@@ -209,3 +209,17 @@ Controller.prototype.DynamicUpdateWaitingRoomCallback = function () {
     gui.clickButton(buttons.NextButton);
     gui.setVisible(true);
 }
+
+Controller.prototype.LicenseAgreementPageCallback = function () {
+    const page = gui.currentPageWidget();
+
+    // Hide and accept license
+    if (page != null) {
+        page.AcceptLicenseCheckBox.checked = true;
+
+        page.AcceptLicenseCheckBox.visible = false;
+        if (page.AcceptLicenseLabel) {
+            page.AcceptLicenseLabel.visible = false;
+        }
+    }
+};

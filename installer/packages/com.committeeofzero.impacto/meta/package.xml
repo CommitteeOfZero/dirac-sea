@@ -6,4 +6,7 @@
     <ReleaseDate>2026-12-20</ReleaseDate>
     <Script>installscript.qs</Script>
     <ForcedInstallation>true</ForcedInstallation>
+    <Licenses>
+        <License name="Impacto" file="LICENSE.txt" />
+    </Licenses>
 </Package>

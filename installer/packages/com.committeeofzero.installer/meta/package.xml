@@ -2,7 +2,7 @@
     <DisplayName>Installer</DisplayName>
     <Description>Installer infrastructure</Description>
     <Name>com.committeeofzero.installer</Name>
-    <Version>1.1.10</Version>
+    <Version>1.1.11</Version>
     <ReleaseDate>2026-12-19</ReleaseDate>
     <Essential>true</Essential>
     <ForcedInstallation>true</ForcedInstallation>
@@ -15,4 +15,7 @@
         <UserInterface>updateWaitingRoom.ui</UserInterface>
     </UserInterfaces>
     <Script>installscript.qs</Script>
+    <Licenses>
+        <License name="Dirac Sea" file="LICENSE.txt" />
+    </Licenses>
 </Package>
