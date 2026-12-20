@@ -28,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+        os: [ubuntu-24.04, windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -37,7 +37,7 @@ jobs:
           submodules: true
 
       - name: Build Linux Deps
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         run: |
           sudo apt update &&  \
           sudo apt install -y \
@@ -199,7 +199,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload common package data
-        if: matrix.os == 'ubuntu-latest'
+        if: matrix.os == 'ubuntu-24.04'
         uses: actions/upload-artifact@v4
         with:
           name: package-data-common
@@ -217,9 +217,14 @@ jobs:
 
   combine-updates:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install Linux Deps
+        run: |
+         sudo apt update && \
+         sudo apt install -y libpulse-dev
 
       - name: Download common package data
         uses: actions/download-artifact@v4
@@ -260,7 +265,7 @@ jobs:
   publish:
     needs: [build, combine-updates]
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.publish_release == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       contents: write
     steps: 
