@@ -3,8 +3,8 @@
     <Name>com.committeeofzero.chlcc.ps3.patch.jpn</Name>
     <DisplayName>C;H LCC Japanese Patch (PS3)</DisplayName>
     <Description>Patch providing bonus features and quality-of-life improvements for the Japanese edition of CHAOS;HEAD Love Chu☆Chu!</Description>
-    <Version>2026.12.19</Version>
-    <ReleaseDate>2026-12-19</ReleaseDate>
+    <Version>2026.12.20</Version>
+    <ReleaseDate>2026-12-20</ReleaseDate>
     <Dependencies>com.committeeofzero.chlcc.ps3.assets</Dependencies>
     <Default>false</Default>
     <Script>installscript.qs</Script>
@@ -12,7 +12,7 @@
     <DownloadableArchives>
         <Archive>
             <Path>chlcc-ps3-japanese.zip</Path>
-            <Url>https://github.com/CommitteeOfZero/impacto-patch/releases/download/v2026.12.19/chlcc-ps3-japanese.zip</Url>
+            <Url>https://github.com/CommitteeOfZero/impacto-patch/releases/download/v2026.12.20/chlcc-ps3-japanese.zip</Url>
         </Archive>
     </DownloadableArchives>
 </Package>

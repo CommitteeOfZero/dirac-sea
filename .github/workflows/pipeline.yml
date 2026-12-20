@@ -169,7 +169,7 @@ jobs:
 
       # Installer
       - name: Build online-only installer
-        run: python3 scripts/build.py --stage installer --online-only --excluded-packages com.committeeofzero.cclcc.ps4.patch.eng com.committeeofzero.chlcc.ps3.patch.eng com.committeeofzero.impacto.android com.committeeofzero.impacto.switch
+        run: python3 scripts/build.py --stage installer --online-only --excluded-packages com.committeeofzero.cclcc.ps4.patch.eng com.committeeofzero.cclcc.ps4.patch.jpn com.committeeofzero.chlcc.ps3.patch.eng com.committeeofzero.chlcc.ps3.patch.jpn com.committeeofzero.impacto.android com.committeeofzero.impacto.switch
  
       - name: Upload IFW Tooling Artifact
         uses: actions/upload-artifact@v4
@@ -274,7 +274,7 @@ jobs:
           rm -rf updates
           dist/qt-static/bin/repogen \
             -p installer/packages \
-            --exclude com.committeeofzero.cclcc.ps4.patch.eng,com.committeeofzero.chlcc.ps3.patch.eng,com.committeeofzero.impacto.android,com.committeeofzero.impacto.switch \
+            --exclude com.committeeofzero.cclcc.ps4.patch.eng,com.committeeofzero.cclcc.ps4.patch.jpn,com.committeeofzero.chlcc.ps3.patch.eng,com.committeeofzero.chlcc.ps3.patch.jpn,com.committeeofzero.impacto.android,com.committeeofzero.impacto.switch \
             updates
 
       - name: Upload updates repository

@@ -9,4 +9,10 @@
     <Default>false</Default>
     <Script>installscript.qs</Script>
     <SortingPriority>1</SortingPriority>
+    <DownloadableArchives>
+        <Archive>
+            <Path>chlcc-ps3-english.zip</Path>
+            <Url>https://github.com/CommitteeOfZero/impacto-patch/releases/download/v2026.12.20/chlcc-ps3-english.zip</Url>
+        </Archive>
+    </DownloadableArchives>
 </Package>
