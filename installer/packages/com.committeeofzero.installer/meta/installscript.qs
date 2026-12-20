@@ -161,9 +161,7 @@ function UpdatePlatformSelection(platform) {
 
     const pageTargetDesktop = gui.pageWidgetByObjectName("DynamicTargetWidget");
     const pageTargetMobile = gui.pageWidgetByObjectName("DynamicTargetWidgetMobile");
-    installer.setDefaultPageVisible(QInstaller.StartMenuSelection, platform === "desktop");
-
-
+    installer.setDefaultPageVisible(QInstaller.StartMenuSelection, platformComponentName === "com.committeeofzero.impacto.windows");
 
     if (platform !== "desktop" && pageTargetDesktop) {
         installer.removeWizardPage(component, "TargetWidget");
@@ -172,9 +170,9 @@ function UpdatePlatformSelection(platform) {
     }
 
     if (platform === "desktop" && !pageTargetDesktop) {
-        installer.addWizardPage(component, "TargetWidget", QInstaller.ReadyForInstallation);
+        installer.addWizardPage(component, "TargetWidget", QInstaller.StartMenuSelection);
     } else if (platform !== "desktop" && !pageTargetMobile) {
-        installer.addWizardPage(component, "TargetWidgetMobile", QInstaller.ReadyForInstallation);
+        installer.addWizardPage(component, "TargetWidgetMobile", QInstaller.StartMenuSelection);
     }
 }
 
@@ -318,7 +316,9 @@ function CheckboxAdvancedChanged(newState) {
 }
 
 function CheckboxStartMenuChanged(newState) {
-    installer.setValue("CreateStartMenuShortcut", newState == Qt.Checked ? "1" : "0");
+    const isChecked = newState == Qt.Checked;
+    installer.setValue("CreateStartMenuShortcut", isChecked ? "1" : "0");
+    installer.setDefaultPageVisible(QInstaller.StartMenuSelection, isChecked);
 }
 
 function CheckboxDesktopChanged(newState) {
