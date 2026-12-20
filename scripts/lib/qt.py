@@ -1,5 +1,6 @@
 from pathlib import Path
 import platform
+import shutil
 
 from . import common
 from . import vcpkg
@@ -26,6 +27,11 @@ def qt_script(name):
     return common.QT / name
 
 def init_qt(rebuild=False):
+    if rebuild:
+        common.run(
+            ["git", "submodule", "foreach", "--recursive", "git", "reset", "--hard"], 
+            cwd=common.QT
+        )
     excluded = ",".join(f"-{m}" for m in QT_SKIP_MODULES.split(","))
     common.run(
         [
@@ -69,6 +75,8 @@ def build_qt(rebuild=False, symbols = False):
 
     if qmake.exists() and not rebuild:
         return
+    if rebuild and qt_build_dir().exists():
+        shutil.rmtree(qt_build_dir())
     extra_configure_args = []
 
     if(platform.system() == "Darwin" and platform.machine() == "arm64"):
