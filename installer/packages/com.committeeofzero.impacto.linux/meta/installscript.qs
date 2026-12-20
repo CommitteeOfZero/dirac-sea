@@ -16,6 +16,7 @@ Component.prototype.createOperations = function () {
     prepConfigFilesLin();
     if (installer.value("CreateStartMenuShortcut") === "1") installStartMenuShortcuts();
     if (installer.value("CreateDesktopShortcut") === "1") installDesktopShortcuts();
+    installer.setValue("RunProgram", "@TargetDir@/impacto/impacto");
 };
 
 function createShortcuts(destinationFolder, uninstallerShortcut) {

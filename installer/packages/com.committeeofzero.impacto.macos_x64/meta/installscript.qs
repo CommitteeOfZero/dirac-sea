@@ -44,6 +44,8 @@ Component.prototype.createOperations = function () {
 
   if (createStartMenuShortcut) installStartMenuShortcuts();
   if (createDesktopShortcut) installDesktopShortcuts(createStartMenuShortcut);
+  installer.setValue("RunProgram", "/usr/bin/open");
+  installer.setValue("RunProgramArguments", "@TargetDir@/Impacto.app");
 };
 
 function hasMacShortcut(destFolder) {
