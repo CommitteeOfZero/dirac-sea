@@ -1,11 +1,14 @@
 function Controller() {
     installer.setDefaultPageVisible(QInstaller.TargetDirectory, false);
 
-    const music = gui.musicPlayer();
-    if (music) {
-        music.setSource("qrc:/resources/bgm.m4a");
-        music.play();
-        gui.showMuteButton(true);
+    if (installer.isInstaller()) {
+        const music = gui.musicPlayer();
+        if (music) {
+            music.setSource("qrc:/resources/bgm.m4a");
+            music.play();
+            music.setVolume(0.25);
+            gui.showMuteButton(true);
+        }
     }
 }
 
