@@ -3,13 +3,13 @@
     <DisplayName>Impacto (Android)</DisplayName>
     <Description>Impacto support for Android.</Description>
     <Version>1.0.0</Version>
-    <ReleaseDate>2026-11-27</ReleaseDate>
+    <ReleaseDate>2026-12-20</ReleaseDate>
     <Default>script</Default>
     <SortingPriority>990</SortingPriority>
     <DownloadableArchives>
         <Archive>
-            <Path>impacto-android-1.0.0-dev.1240-3f79be099fa786a4e41a49f535332bc337f3b6ce.zip</Path>
-            <Url>https://github.com/CommitteeOfZero/impacto/releases/download/1.0.0-dev.1240/impacto-android-1.0.0-dev.1240-3f79be099fa786a4e41a49f535332bc337f3b6ce.zip</Url>
+            <Path>impacto-android-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Path>
+            <Url>https://github.com/CommitteeOfZero/impacto/releases/download/1.0.0/impacto-android-1.0.0-b84a689d0b77173873f7ab840c7334c2daf7c49a.zip</Url>
         </Archive>
     </DownloadableArchives>
     <Operations>
