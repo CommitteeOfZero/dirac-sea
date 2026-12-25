@@ -383,7 +383,7 @@ Component.prototype.targetChanged = function (text, storedKey, validationKey, pa
             ? installer.toNativeSeparators(`${trimmedText}/${subdir}`)
             : trimmedText;
         installer.setValue(storedKey, fullPath);
-        if (!validateTargetDirectories(fullPath)) {
+        if (!validateTargetDirectories(fullPath, storedKey)) {
             errorLabel.setVisible(true);
             errorLabel.styleSheet = "color: red;"
             errorLabel.text = `Directory is not empty.`;
@@ -410,17 +410,18 @@ Component.prototype.validatePage = function () {
     if (!widget.visible)
         return true;
 
-    const directories = [
-        installer.value("TargetDir"),
-        installer.value("TargetDirGamedata"),
-        installer.value("TargetDirPatches"),
-        installer.value("TargetDirProfiles"),
+    const directoryKeys = [
+        "TargetDir",
+        "TargetDirGamedata",
+        "TargetDirPatches",
+        "TargetDirProfiles",
     ];
 
     let hasExistingFiles = false;
 
-    for (let i = 0; i < directories.length; ++i) {
-        if (!validateTargetDirectories(directories[i])) {
+    for (let i = 0; i < directoryKeys.length; ++i) {
+        const key = directoryKeys[i];
+        if (!validateTargetDirectories(installer.value(key), key)) {
             hasExistingFiles = true;
             break;
         }
@@ -441,12 +442,12 @@ Component.prototype.validatePage = function () {
     return true;
 };
 
-function validateTargetDirectories(path) {
+function validateTargetDirectories(path, key) {
     const fileCount = installer.folderFileCount(path);
-    if (fileCount > 0) {
-        return false;
+    if (key === "TargetDir" && fileCount === 1 && installer.fileExists(`${path}/saves`)) {
+        return true;
     }
-    return true;
+    return fileCount <= 0;
 }
 
 Component.prototype.validatePageMobile = function () {
