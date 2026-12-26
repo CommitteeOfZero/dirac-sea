@@ -21,7 +21,13 @@ on:
         description: "Tag name for the release (required if publish_release is checked)"
         type: string
         default: ""
+      beta:
+        description: "Publish to the beta channel"
+        type: boolean
+        default: false
 
+env:
+  EXCLUDED_PACKAGES: com.committeeofzero.impacto.android,com.committeeofzero.impacto.switch
 
 jobs:
   build:
@@ -169,7 +175,13 @@ jobs:
 
       # Installer
       - name: Build online-only installer
-        run: python3 scripts/build.py --stage installer --online-only --excluded-packages com.committeeofzero.impacto.android com.committeeofzero.impacto.switch
+        shell: bash
+        run: |
+          args=(--stage installer --online-only)
+          if [ "${{ github.event.inputs.beta }}" != "true" ]; then
+            args+=(--excluded-packages ${EXCLUDED_PACKAGES//,/ })
+          fi
+          python3 scripts/build.py "${args[@]}"
  
       - name: Upload IFW Tooling Artifact
         uses: actions/upload-artifact@v4
@@ -269,13 +281,15 @@ jobs:
           merge-multiple: true
 
       - name: Generate combined updates repository
+        shell: bash
         run: |
           chmod +x dist/qt-static/bin/repogen
           rm -rf updates
-          dist/qt-static/bin/repogen \
-            -p installer/packages \
-            --exclude com.committeeofzero.impacto.android,com.committeeofzero.impacto.switch \
-            updates
+          args=(-p installer/packages)
+          if [ "${{ github.event.inputs.beta }}" != "true" ]; then
+            args+=(--exclude "$EXCLUDED_PACKAGES")
+          fi
+          dist/qt-static/bin/repogen "${args[@]}" updates
 
       - name: Upload updates repository
         uses: actions/upload-artifact@v4
@@ -302,7 +316,7 @@ jobs:
       - name: Checkout updates branch
         uses: actions/checkout@v4
         with:
-          ref: updates
+          ref: ${{ inputs.beta && 'updates-beta' || 'updates' }}
           path: updates-branch
           fetch-depth: 1
 
@@ -332,5 +346,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.release_tag }}
+          prerelease: ${{ inputs.beta }}
           files: release-assets/*
           fail_on_unmatched_files: true
