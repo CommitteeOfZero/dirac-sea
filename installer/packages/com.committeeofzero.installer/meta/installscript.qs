@@ -236,10 +236,8 @@ function TargetDirDefault() {
     const publisher = installer.value("Publisher");
 
     let localApplicationInstall = ""
-    if (systemInfo.productType === "windows") {
-        localApplicationInstall = `${QDesktopServices.storageLocation(QDesktopServices.GenericDataLocation)}/${publisher}/${productName}`;
-    } else if (systemInfo.kernelType === "linux") {
-        localApplicationInstall = `${installer.value("HomeDir")}/opt/${publisher}/${productName}`;
+    if (systemInfo.productType === "windows" || systemInfo.kernelType === "linux") {
+        localApplicationInstall = GetAppDataDir();
     } else if (systemInfo.productType === "macos") {
         const applicationsDir = installer.value("ApplicationsDirUser");
         const absoluteApplicationsDir = applicationsDir.startsWith("/")
@@ -252,23 +250,11 @@ function TargetDirDefault() {
 
     return localApplicationInstall;
 }
-function TargetDirGamedataDefault() {
-    if (systemInfo.productType === "windows") {
-        return installer.value("TargetDir") + "/gamedata";
+function TargetDirSubdirParentDefault() {
+    if (systemInfo.productType === "macos" && installer.value("TargetDir") === TargetDirDefault()) {
+        return GetAppDataDir();
     }
-    return `${GetAppDataDir()}/gamedata`
-}
-function TargetDirPatchesDefault() {
-    if (systemInfo.productType === "windows") {
-        return installer.value("TargetDir") + "/patches";
-    }
-    return `${GetAppDataDir()}/patches`
-}
-function TargetDirProfilesDefault() {
-    if (systemInfo.productType === "windows") {
-        return installer.value("TargetDir") + "/profiles";
-    }
-    return `${GetAppDataDir()}/profiles`;
+    return installer.value("TargetDir");
 }
 
 function TargetDirectoriesDesktopPageInserted(widget, page) {
@@ -295,9 +281,10 @@ function TargetDirectoriesDesktopPageInserted(widget, page) {
     targetDirectoryProfiles.textChanged.connect(this, Component.prototype.targetChangedProfiles);
 
     widget.targetDirectoryImpacto.text = installer.toNativeSeparators(TargetDirDefault());
-    targetDirectoryGamedata.text = installer.toNativeSeparators(TargetDirGamedataDefault());
-    targetDirectoryPatches.text = installer.toNativeSeparators(TargetDirPatchesDefault());
-    targetDirectoryProfiles.text = installer.toNativeSeparators(TargetDirProfilesDefault());
+    const defaultSubdirParent = installer.toNativeSeparators(TargetDirSubdirParentDefault());
+    targetDirectoryGamedata.text = defaultSubdirParent;
+    targetDirectoryPatches.text = defaultSubdirParent;
+    targetDirectoryProfiles.text = defaultSubdirParent;
 
     gui.findChild(widget, "advancedConfig").setVisible(widget.checkBoxAdvanced.checked);
     widget.checkBoxAdvanced.stateChanged.connect(this, CheckboxAdvancedChanged);
@@ -310,9 +297,12 @@ function TargetDirectoriesDesktopPageInserted(widget, page) {
 function CheckboxAdvancedChanged(newState) {
     const widget = gui.pageWidgetByObjectName("DynamicTargetWidget");
     gui.findChild(widget, "advancedConfig").setVisible(newState == Qt.Checked);
-    gui.findChild(widget, "targetDirectoryGamedata").text = installer.toNativeSeparators(TargetDirGamedataDefault());
-    gui.findChild(widget, "targetDirectoryPatches").text = installer.toNativeSeparators(TargetDirPatchesDefault());
-    gui.findChild(widget, "targetDirectoryProfiles").text = installer.toNativeSeparators(TargetDirProfilesDefault());
+    if (installer.value("TargetDir") === TargetDirDefault()) {
+        const defaultSubdirParent = installer.toNativeSeparators(TargetDirSubdirParentDefault());
+        gui.findChild(widget, "targetDirectoryGamedata").text = defaultSubdirParent;
+        gui.findChild(widget, "targetDirectoryPatches").text = defaultSubdirParent;
+        gui.findChild(widget, "targetDirectoryProfiles").text = defaultSubdirParent;
+    }
 }
 
 function CheckboxStartMenuChanged(newState) {
@@ -372,14 +362,14 @@ Component.prototype.chooseTarget = function (widgetName, installerKey, pageName)
     const widget = gui.pageWidgetByObjectName(pageName);
     if (widget != null) {
         const targetDirectory = gui.findChild(widget, widgetName);
-        const hintDirectory = installer.toNativeSeparators(installer.value(installerKey));
+        const hintDirectory = installer.toNativeSeparators(targetDirectory.text || installer.value(installerKey));
         const newTarget = QFileDialog.getExistingDirectory("Choose your target directory.", hintDirectory);
         if (newTarget != "")
             targetDirectory.text = installer.toNativeSeparators(newTarget);
     }
 }
 
-Component.prototype.targetChanged = function (text, storedKey, validationKey, pageName = "DynamicTargetWidget") {
+Component.prototype.targetChanged = function (text, storedKey, validationKey, pageName = "DynamicTargetWidget", subdir = "") {
     const widget = gui.pageWidgetByObjectName(pageName);
     if (widget == null) return;
 
@@ -389,8 +379,11 @@ Component.prototype.targetChanged = function (text, storedKey, validationKey, pa
         if (text.endsWith("/") || (systemInfo.productType === "windows" && text.endsWith("\\"))) {
             trimmedText = text.slice(0, -1);
         }
-        installer.setValue(storedKey, trimmedText);
-        if (!validateTargetDirectories(text)) {
+        const fullPath = subdir !== ""
+            ? installer.toNativeSeparators(`${trimmedText}/${subdir}`)
+            : trimmedText;
+        installer.setValue(storedKey, fullPath);
+        if (!validateTargetDirectories(fullPath, storedKey)) {
             errorLabel.setVisible(true);
             errorLabel.styleSheet = "color: red;"
             errorLabel.text = `Directory is not empty.`;
@@ -417,17 +410,18 @@ Component.prototype.validatePage = function () {
     if (!widget.visible)
         return true;
 
-    const directories = [
-        installer.value("TargetDir"),
-        installer.value("TargetDirGamedata"),
-        installer.value("TargetDirPatches"),
-        installer.value("TargetDirProfiles"),
+    const directoryKeys = [
+        "TargetDir",
+        "TargetDirGamedata",
+        "TargetDirPatches",
+        "TargetDirProfiles",
     ];
 
     let hasExistingFiles = false;
 
-    for (let i = 0; i < directories.length; ++i) {
-        if (!validateTargetDirectories(directories[i])) {
+    for (let i = 0; i < directoryKeys.length; ++i) {
+        const key = directoryKeys[i];
+        if (!validateTargetDirectories(installer.value(key), key)) {
             hasExistingFiles = true;
             break;
         }
@@ -448,12 +442,12 @@ Component.prototype.validatePage = function () {
     return true;
 };
 
-function validateTargetDirectories(path) {
+function validateTargetDirectories(path, key) {
     const fileCount = installer.folderFileCount(path);
-    if (fileCount > 0) {
-        return false;
+    if (key === "TargetDir" && fileCount === 1 && installer.fileExists(`${path}/saves`)) {
+        return true;
     }
-    return true;
+    return fileCount <= 0;
 }
 
 Component.prototype.validatePageMobile = function () {
@@ -489,20 +483,21 @@ Component.prototype.targetChangedImpacto = function (text) {
         const targetDirectoryGamedata = gui.findChild(widget, "targetDirectoryGamedata");
         const targetDirectoryPatches = gui.findChild(widget, "targetDirectoryPatches");
         const targetDirectoryProfiles = gui.findChild(widget, "targetDirectoryProfiles");
-        targetDirectoryGamedata.text = installer.toNativeSeparators(TargetDirGamedataDefault());
-        targetDirectoryPatches.text = installer.toNativeSeparators(TargetDirPatchesDefault());
-        targetDirectoryProfiles.text = installer.toNativeSeparators(TargetDirProfilesDefault());
+        const defaultSubdirParent = installer.toNativeSeparators(TargetDirSubdirParentDefault());
+        targetDirectoryGamedata.text = defaultSubdirParent;
+        targetDirectoryPatches.text = defaultSubdirParent;
+        targetDirectoryProfiles.text = defaultSubdirParent;
     }
 }
 Component.prototype.targetChangedGamedata = function (text) {
-    Component.prototype.targetChanged(text, "TargetDirGamedata", "Gamedata")
+    Component.prototype.targetChanged(text, "TargetDirGamedata", "Gamedata", "DynamicTargetWidget", "gamedata")
 }
 Component.prototype.targetChangedPatches = function (text) {
-    Component.prototype.targetChanged(text, "TargetDirPatches", "Patches")
+    Component.prototype.targetChanged(text, "TargetDirPatches", "Patches", "DynamicTargetWidget", "patches")
 }
 
 Component.prototype.targetChangedProfiles = function (text) {
-    Component.prototype.targetChanged(text, "TargetDirProfiles", "Profiles")
+    Component.prototype.targetChanged(text, "TargetDirProfiles", "Profiles", "DynamicTargetWidget", "profiles")
 }
 Component.prototype.targetChangedImpactoMobile = function (text) {
     targetDirectoriesValidationState.Gamedata = true;
