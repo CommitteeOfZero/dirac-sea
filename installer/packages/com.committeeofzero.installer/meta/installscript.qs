@@ -90,6 +90,17 @@ Component.prototype.createOperations = function () {
     component.addOperation("GlobalConfig", organization, application,
         "MaintenanceToolPath", maintenanceToolPath, "UNDOOPERATION",
         "");
+
+    const createStartMenuShortcut = installer.isInstaller()
+        ? installer.value("CreateStartMenuShortcut") === "1"
+        : installer.readGlobalConfig(organization, application, "CreateStartMenuShortcut", "1") === "1";
+    const createDesktopShortcut = installer.isInstaller()
+        ? installer.value("CreateDesktopShortcut") === "1"
+        : installer.readGlobalConfig(organization, application, "CreateDesktopShortcut", "1") === "1";
+    component.addOperation("GlobalConfig", organization, application,
+        "CreateStartMenuShortcut", createStartMenuShortcut ? "1" : "0", "UNDOOPERATION", "");
+    component.addOperation("GlobalConfig", organization, application,
+        "CreateDesktopShortcut", createDesktopShortcut ? "1" : "0", "UNDOOPERATION", "");
 }
 
 // Update the updater executable
