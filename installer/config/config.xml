@@ -6,9 +6,14 @@
     <StartMenuDir>Committee of Zero/Impacto</StartMenuDir>
     <RemoteRepositories>
         <Repository>
-            <DisplayName>Github Repository</DisplayName>
+            <DisplayName>Main Repository</DisplayName>
             <Url>https://raw.githubusercontent.com/CommitteeOfZero/dirac-sea/updates</Url>
             <Enabled>1</Enabled>
+        </Repository>
+        <Repository>
+            <DisplayName>Beta Repository</DisplayName>
+            <Url>https://raw.githubusercontent.com/CommitteeOfZero/dirac-sea/updates-beta</Url>
+            <Enabled>0</Enabled>
         </Repository>
     </RemoteRepositories>
     <MaintenanceToolName>ImpactoUninstaller</MaintenanceToolName>
