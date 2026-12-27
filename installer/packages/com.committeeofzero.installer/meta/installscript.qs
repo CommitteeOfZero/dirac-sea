@@ -170,6 +170,15 @@ function UpdatePlatformSelection(platform) {
         }
     }
 
+    const chlccPs3Widget = installer.componentByName("com.committeeofzero.chlcc.ps3");
+    const cclccPs4Widget = installer.componentByName("com.committeeofzero.cclcc.ps4");
+    if (chlccPs3Widget) {
+        chlccPs3Widget.setValue("Dependencies", platformComponentName);
+    }
+    if (cclccPs4Widget) {
+        cclccPs4Widget.setValue("Dependencies", platformComponentName);
+    }
+
     const pageTargetDesktop = gui.pageWidgetByObjectName("DynamicTargetWidget");
     const pageTargetMobile = gui.pageWidgetByObjectName("DynamicTargetWidgetMobile");
     installer.setDefaultPageVisible(QInstaller.StartMenuSelection, platformComponentName === "com.committeeofzero.impacto.windows");
@@ -185,6 +194,7 @@ function UpdatePlatformSelection(platform) {
     } else if (platform !== "desktop" && !pageTargetMobile) {
         installer.addWizardPage(component, "TargetWidgetMobile", QInstaller.StartMenuSelection);
     }
+    installer.recalculateAllComponents();
 }
 
 function LeftPlatformSelection() {
