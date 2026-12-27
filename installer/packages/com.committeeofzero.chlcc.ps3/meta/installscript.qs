@@ -224,8 +224,7 @@ function createAppBundleAlias(shortcutsDir, destFolder) {
     }
     const originalPath = installer.toNativeSeparators(`${shortcutsDir}/${gameName}.app`);
     const targetPath = `${destFolder}/${gameName}`;
-    component.addOperation("Execute", "ln", "-sfn", originalPath, targetPath);
-    component.registerPathForUninstallation(targetPath);
+    component.addOperation("Execute", "ln", "-sfn", originalPath, targetPath, "UNDOEXECUTE", "rm", "-f", targetPath);
 }
 
 function installDesktopShortcut(shortcutsDir) {
