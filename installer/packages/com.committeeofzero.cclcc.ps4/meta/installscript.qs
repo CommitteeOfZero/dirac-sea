@@ -39,18 +39,22 @@ Component.prototype.createOperations = function () {
 
 function getDefaultMacTargetDir() {
     const organization = installer.value("Publisher");
-    const applicationsDir = installer.value("ApplicationsDirUser");
-    const absoluteApplicationsDir = applicationsDir.startsWith("/")
-        ? applicationsDir
-        : `${installer.value("HomeDir")}/${applicationsDir}`;
-    return `${absoluteApplicationsDir}/${organization}`;
+    const userApps = QDesktopServices.storageLocation(QDesktopServices.ApplicationsLocation);
+    return `${userApps}/${organization}`;
+}
+
+function isMacApplicationsTargetDir(targetDir) {
+    const systemApps = installer.value("ApplicationsDir");
+    const userApps = QDesktopServices.storageLocation(QDesktopServices.ApplicationsLocation);
+    return targetDir === systemApps || targetDir.startsWith(`${systemApps}/`)
+        || targetDir === userApps || targetDir.startsWith(`${userApps}/`);
 }
 
 function getShortcutsDir() {
     if (systemInfo.productType === "macos") {
         const organization = installer.value("Publisher");
         const application = installer.value("Name");
-        if (installer.value("TargetDir") === getDefaultMacTargetDir()) {
+        if (isMacApplicationsTargetDir(installer.value("TargetDir"))) {
             return `${QDesktopServices.storageLocation(QDesktopServices.GenericDataLocation)}/${organization}/${application}/shortcuts`;
         }
     }
@@ -197,7 +201,9 @@ function installStartMenuShortcut(shortcutsDir) {
             copyShortcut(shortcutsDir, "@StartMenuDir@");
             break;
         case "macos": {
-            const applicationsDir = getDefaultMacTargetDir();
+            const targetDir = installer.value("TargetDir");
+            const isTargetDirAppsDir = isMacApplicationsTargetDir(targetDir);
+            const applicationsDir = isTargetDirAppsDir ? targetDir : getDefaultMacTargetDir();
             component.addOperation("Mkdir", applicationsDir, "UNDOOPERATION", "");
             copyShortcut(shortcutsDir, applicationsDir);
             break;

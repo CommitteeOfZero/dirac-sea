@@ -252,6 +252,13 @@ function GetAppDataDir() {
     return appDataDir;
 }
 
+function IsMacApplicationsTargetDir(targetDir) {
+    const systemApps = installer.value("ApplicationsDir");
+    const userApps = QDesktopServices.storageLocation(QDesktopServices.ApplicationsLocation);
+    return targetDir === systemApps || targetDir.startsWith(`${systemApps}/`)
+        || targetDir === userApps || targetDir.startsWith(`${userApps}/`);
+}
+
 function TargetDirDefault() {
     const productName = installer.value("Name");
     const publisher = installer.value("Publisher");
@@ -260,11 +267,8 @@ function TargetDirDefault() {
     if (systemInfo.productType === "windows" || systemInfo.kernelType === "linux") {
         localApplicationInstall = GetAppDataDir();
     } else if (systemInfo.productType === "macos") {
-        const applicationsDir = installer.value("ApplicationsDirUser");
-        const absoluteApplicationsDir = applicationsDir.startsWith("/")
-            ? applicationsDir
-            : `${installer.value("HomeDir")}/${applicationsDir}`;
-        localApplicationInstall = `${absoluteApplicationsDir}/${publisher}`;
+        const userApps = QDesktopServices.storageLocation(QDesktopServices.ApplicationsLocation);
+        localApplicationInstall = `${userApps}/${publisher}`;
     } else {
         localApplicationInstall = `${installer.value("HomeDir")}/${publisher}/${productName}`;
     }
@@ -272,7 +276,7 @@ function TargetDirDefault() {
     return localApplicationInstall;
 }
 function TargetDirSubdirParentDefault() {
-    if (systemInfo.productType === "macos" && installer.value("TargetDir") === TargetDirDefault()) {
+    if (systemInfo.productType === "macos" && IsMacApplicationsTargetDir(installer.value("TargetDir"))) {
         return GetAppDataDir();
     }
     return installer.value("TargetDir");
@@ -318,7 +322,8 @@ function TargetDirectoriesDesktopPageInserted(widget, page) {
 function CheckboxAdvancedChanged(newState) {
     const widget = gui.pageWidgetByObjectName("DynamicTargetWidget");
     gui.findChild(widget, "advancedConfig").setVisible(newState == Qt.Checked);
-    if (installer.value("TargetDir") === TargetDirDefault()) {
+    if (installer.value("TargetDir") === TargetDirDefault()
+        || (systemInfo.productType === "macos" && IsMacApplicationsTargetDir(installer.value("TargetDir")))) {
         const defaultSubdirParent = installer.toNativeSeparators(TargetDirSubdirParentDefault());
         gui.findChild(widget, "targetDirectoryGamedata").text = defaultSubdirParent;
         gui.findChild(widget, "targetDirectoryPatches").text = defaultSubdirParent;
