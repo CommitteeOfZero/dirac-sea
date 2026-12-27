@@ -25,4 +25,5 @@
     <InstallerApplicationIcon>../resources/icon</InstallerApplicationIcon>
     <InstallerWindowIcon>../resources/icon</InstallerWindowIcon>
     <Logo>../resources/logo.png</Logo>
+    <RemoveTargetDir>false</RemoveTargetDir>
 </Installer>
