@@ -17,25 +17,6 @@ Component.prototype.createOperations = function () {
     installer.setValue("RunProgram", "@TargetDir@/impacto/impacto");
 };
 
-function installUninstallerShortcut() {
-    console.log("Installing Start Menu Uninstaller Shortcut...");
-    // Defaults to $XDG_DATA_HOME/applications, which generally shows in start menus
-    const uninstallerName = "Uninstall Impacto";
-    const uninstallerDesktopEntryContents = [
-        "Type=Application",
-        "Terminal=false",
-        `Exec="${installer.value("TargetDir")}/${installer.value("MaintenanceToolName")}"`,
-        `Path=${installer.value("TargetDir")}`,
-        `Name=${uninstallerName}`,
-        "Comment=Uninstall Impacto",
-        "NotShowIn=GNOME;KDE;XFCE;MATE;X-Cinnamon;Unity;Pantheon;LXDE;LXQt;",
-        "Categories=Settings;PackageManager;"
-    ].join("\n");
-    component.addOperation("CreateDesktopEntry",
-        `${uninstallerName}.desktop`,
-        uninstallerDesktopEntryContents);
-}
-
 
 function prepConfigFilesLin() {
     const productName = installer.value("Name");

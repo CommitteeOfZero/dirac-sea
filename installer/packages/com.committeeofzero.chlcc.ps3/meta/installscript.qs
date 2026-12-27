@@ -84,15 +84,22 @@ function createShortcutWindows(destFolder) {
 }
 
 function createShortcutLinux(destFolder) {
+    const targetDir = installer.value("TargetDir");
+    const maintenanceTool = `${targetDir}/${installer.value("MaintenanceToolName")}`;
     const desktopEntryContents = [
         "Type=Application",
         "Terminal=false",
-        `Exec="${installer.value("TargetDir")}/impacto/impacto" -g ${shortName}`,
-        `Path=${installer.value("TargetDir")}/impacto`,
+        `Exec="${targetDir}/impacto/impacto" -g ${shortName}`,
+        `Path=${targetDir}/impacto`,
         `Name=${gameName}`,
         `Comment=Launch ${gameName}`,
-        `Icon=${installer.value("TargetDir")}/impacto/resources/${shortName}/icondata/icon.png`,
+        `Icon=${targetDir}/impacto/resources/${shortName}/icondata/icon.png`,
         "Categories=Game;",
+        "Actions=Manage;",
+        "",
+        "[Desktop Action Manage]",
+        "Name=Manage / Uninstall",
+        `Exec="${maintenanceTool}"`,
     ].join("\n");
     component.addOperation("CreateDesktopEntry",
         `${destFolder}/${gameName}.desktop`,
