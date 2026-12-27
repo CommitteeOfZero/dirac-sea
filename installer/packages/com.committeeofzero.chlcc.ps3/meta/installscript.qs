@@ -3,7 +3,7 @@ const shortAppName = "chlcc.ps3";
 const shortName = "chlcc";
 const assetComponentName = "com.committeeofzero.chlcc.ps3.assets";
 
-function Component() {}
+function Component() { }
 
 Component.prototype.createOperations = function () {
     component.createOperations();
@@ -13,7 +13,7 @@ Component.prototype.createOperations = function () {
     }
 
     const assetComponent = installer.componentByName(assetComponentName);
-    if (!componentIsSelectedForInstallation(assetComponent, shortName)) {
+    if (!componentIsSelectedForInstallation(assetComponent)) {
         return;
     }
 
@@ -184,22 +184,10 @@ function removeQuarantine(path) {
     component.addOperation("Execute", "xattr", "-rd", "com.apple.quarantine", path);
 }
 
-function componentIsSelectedForInstallation(assetComponent, gameDataDirectory) {
-    const gameDataPath = installer.toNativeSeparators(
-        `${installer.value("TargetDirGamedata")}/${gameDataDirectory}`,
-    );
-
-    if (installer.isUpdater()) {
-        return installer.fileExists(gameDataPath);
-    }
-    if (!assetComponent) return false;
-    if (assetComponent.uninstallationRequested()) return false;
-
-    return (
-        assetComponent.isInstalled() ||
-        assetComponent.installationRequested() ||
-        (installer.isPackageManager() && installer.fileExists(gameDataPath))
-    );
+function componentIsSelectedForInstallation(widget) {
+    if (!widget) return false;
+    return (widget.isInstalled() || widget.installationRequested()) &&
+        !widget.uninstallationRequested();
 }
 
 function installStartMenuShortcut(shortcutsDir) {
