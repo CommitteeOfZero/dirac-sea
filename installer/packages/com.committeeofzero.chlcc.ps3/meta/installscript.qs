@@ -111,7 +111,7 @@ function createShortcutLinux(destFolder) {
 }
 
 function createShortcutMac(destFolder) {
-    const launcherApp = `${destFolder}/${gameName}.app`;
+    const launcherApp = `${destFolder}/.${gameName}.app`;
     const launcherBin = `${launcherApp}/Contents/MacOS`;
     const launcherRes = `${launcherApp}/Contents/Resources`;
 
@@ -167,7 +167,7 @@ function copyShortcut(shortcutsDir, destFolder) {
                 `${destFolder}/${gameName}.lnk`);
             break;
         case "macos": {
-            const src = `${shortcutsDir}/${gameName}.app`;
+            const src = `${shortcutsDir}/.${gameName}.app`;
             const dst = `${destFolder}/${gameName}.app`;
             component.addOperation("Mkdir", dst, "UNDOOPERATION", "");
             component.addOperation("CopyDirectory", src, dst, "UNDOOPERATION", "");
@@ -222,7 +222,7 @@ function createAppBundleAlias(shortcutsDir, destFolder) {
     if (installer.fileExists(legacyAppPath)) {
         component.addOperation("Rmdir", legacyAppPath, "FORCE", "UNDOOPERATION", "");
     }
-    const originalPath = installer.toNativeSeparators(`${shortcutsDir}/${gameName}.app`);
+    const originalPath = installer.toNativeSeparators(`${shortcutsDir}/.${gameName}.app`);
     const targetPath = `${destFolder}/${gameName}`;
     component.addOperation("Execute", "ln", "-sfn", originalPath, targetPath, "UNDOEXECUTE", "rm", "-f", targetPath);
 }
