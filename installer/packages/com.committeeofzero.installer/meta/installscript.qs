@@ -66,12 +66,11 @@ Component.prototype.createOperations = function () {
     }
 
     if (systemInfo.productType == "macos") {
-        const architecture = systemInfo.currentCpuArchitecture;
         const extractedDataPath = installer.versionMatches(component.ifwVersion, "<4.8.0")
             ? "@TargetDir@"
             : "@TargetDir@/tmpMaintenanceToolApp";
         component.addOperation("Copy",
-            `${extractedDataPath}/maintenanceToolUpdater-${architecture}`,
+            `${extractedDataPath}/maintenanceToolUpdater`,
             "@TargetDir@/maintenanceToolUpdater");
     }
 
@@ -116,11 +115,9 @@ Component.prototype.onInstallationStarted = function () {
         } else if (systemInfo.kernelType == "linux") {
             component.installerbaseBinaryPath = "@TargetDir@/installerbase";
         } else if (systemInfo.productType == "macos") {
-            const architecture = systemInfo.currentCpuArchitecture;
             const maintenanceToolName = installer.value("MaintenanceToolName");
-            const maintenanceToolApp = `${maintenanceToolName}-${architecture}.app`;
             updateResourceFilePath += "/tmpMaintenanceToolApp";
-            component.installerbaseBinaryPath = `@TargetDir@/tmpMaintenanceToolApp/${maintenanceToolApp}`;
+            component.installerbaseBinaryPath = `@TargetDir@/tmpMaintenanceToolApp/${maintenanceToolName}.app`;
         }
         installer.setInstallerBaseBinary(component.installerbaseBinaryPath);
 
@@ -543,7 +540,20 @@ function getExistingInstall() {
     const maintenanceToolPath = installer.readGlobalConfig(
         organization, application, "MaintenanceToolPath", "");
 
-    return maintenanceToolPath !== "" && installer.fileExists(maintenanceToolPath)
+    if (maintenanceToolPath === "") return null;
+
+    // Fix the incorrect name and missed signature on previous updater
+    if (systemInfo.productType === "macos") {
+        const legacyPath = `${maintenanceToolPath.slice(0, -4)}-${systemInfo.currentCpuArchitecture}.app`;
+        if (!installer.fileExists(maintenanceToolPath) && installer.fileExists(legacyPath)) {
+            if (installer.execute("mv", [legacyPath, maintenanceToolPath])[1] !== 0)
+                return null;
+            if (installer.execute("codesign", ["--force", "--sign", "-", maintenanceToolPath])[1] !== 0)
+                return null;
+        }
+    }
+
+    return installer.fileExists(maintenanceToolPath)
         ? maintenanceToolPath
         : null;
 }

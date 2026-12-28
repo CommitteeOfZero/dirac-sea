@@ -78,8 +78,8 @@ def prepare_maintenance_tool_data(tmp: Path, config_path: Path):
             raise RuntimeError(f"Missing maintenance tool updater at {updater}")
         run(["codesign", "--force", "--sign", "-", maintenance_tool_app])
         destinations = [
-            (maintenance_tool_app, payload_dir / f"{maintenance_tool_name}-{architecture}.app"),
-            (updater, payload_dir / f"{updater.name}-{architecture}"),
+            (maintenance_tool_app, payload_dir / f"{maintenance_tool_name}.app"),
+            (updater, payload_dir / f"{updater.name}"),
         ]
     else:
         executable_name = maintenance_tool_name
