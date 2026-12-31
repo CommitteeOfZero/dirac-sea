@@ -1,5 +1,6 @@
 
 let copyFiles = {};
+let lastValidatedPath = "";
 
 const fileEntries = {
     "BG.CPK": "87C8C7C2EBBF5AB2F216383064AFED22B10D4421C443F14FE38232A38607E85F",
@@ -22,14 +23,14 @@ function Component() {
 Component.prototype.onWizardPageInsertionRequested = function (widget, page) {
     if (widget.objectName !== "PathPage_CHLCC_PS3") return;
     console.log("Setting up Path Selection Page for CHLCC PS3");
+    installer.setValidatorForCustomPage(component, "PathPage_CHLCC_PS3", "validatePage");
     widget.complete = false;
     widget.validateResult.setVisible(false);
     widget.errorLabel.setVisible(false);
-    widget.validateButton.setEnabled(false);
+    widget.validationCheckBox.checked = false;
     widget.browseButton.clicked.connect(this, Component.prototype.onBrowseButtonClicked);
     widget.pathLineEdit.textChanged.connect(this, Component.prototype.onPathChanged);
     widget.pathLineEdit.editingFinished.connect(this, Component.prototype.onPathEditingFinished);
-    widget.validateButton.clicked.connect(this, Component.prototype.onValidate);
 }
 
 Component.prototype.onWizardPageRemovalRequested = function (widget) {
@@ -38,7 +39,6 @@ Component.prototype.onWizardPageRemovalRequested = function (widget) {
     widget.browseButton.clicked.disconnect(this, Component.prototype.onBrowseButtonClicked);
     widget.pathLineEdit.textChanged.disconnect(this, Component.prototype.onPathChanged);
     widget.pathLineEdit.editingFinished.disconnect(this, Component.prototype.onPathEditingFinished);
-    widget.validateButton.clicked.disconnect(this, Component.prototype.onValidate);
 }
 
 function lineEditDirExists() {
@@ -51,9 +51,9 @@ function lineEditDirExists() {
 // get rid of all the happy stuff that might be there from a previous verification/validation
 function clearSuccessWindow() {
     console.log("clearing results ...");
+    lastValidatedPath = "";
     const page = gui.pageWidgetByObjectName("DynamicPathPage_CHLCC_PS3");
     page.complete = false;
-    page.validateButton.setEnabled(false);
     page.validateResult.setVisible(false);
     page.validateLog.setPlainText("");
 }
@@ -73,38 +73,6 @@ Component.prototype.onPathChanged = function (newPath) {
     copyFiles = {};
 }
 
-function getWindowsHash(filePath) {
-    const output = installer.execute("certutil", ["-hashfile", filePath, "SHA256"]);
-    if (!output || output[1] !== 0) return null;
-
-    return output[0].split("\n")[1].trim();
-}
-
-function getLinuxHash(filePath) {
-    const output = installer.execute("sha256sum", [filePath]);
-    if (!output || output[1] !== 0) return null;
-    return output[0].split(" ")[0].trim();
-}
-
-function getMacHash(filePath) {
-    const output = installer.execute("shasum", ["-a", "256", filePath]);
-    if (!output || output[1] !== 0) return null;
-    return output[0].split(" ")[0].trim();
-}
-
-// returns whether the hashing finished with a valid value
-function hashFile(filePath) {
-    if (systemInfo.productType === "windows") {
-        return getWindowsHash(filePath);
-    } else if (systemInfo.kernelType === "linux") {
-        return getLinuxHash(filePath);
-    } else if (systemInfo.productType === "macos") {
-        return getMacHash(filePath);
-    } else {
-        return null;
-    }
-}
-
 // one fell swoop
 function logAndAppend(logWidget, msg) {
     console.log(msg);
@@ -113,9 +81,9 @@ function logAndAppend(logWidget, msg) {
 }
 
 function validateFileHash(assetPath, expectedHash, logWidget) {
-    const actualHash = hashFile(assetPath);
+    const actualHash = installer.fileSha256(assetPath);
 
-    if (actualHash === null) {
+    if (actualHash === "") {
         logAndAppend(logWidget, `Failed to compute hash for file: ${assetPath}\n`);
         return false;
     }
@@ -182,9 +150,9 @@ function validateSelectedDirectory() {
         page.validateResult.styleSheet = "color: red;"
         page.complete = false;
     } else {
+        lastValidatedPath = selectedPath;
         page.validateResult.text = "All files accounted for!";
         page.validateResult.styleSheet = ""
-        page.validateButton.setEnabled(true);
         page.complete = true;
 
         console.log(`Successfully found all ${Object.keys(copyFiles).length} files.`);
@@ -193,9 +161,23 @@ function validateSelectedDirectory() {
     }
 }
 
-Component.prototype.onValidate = function () {
-    clearSuccessWindow();
+Component.prototype.validatePage = function () {
     const page = gui.pageWidgetByObjectName("DynamicPathPage_CHLCC_PS3");
+    if (!page || !page.complete) return false;
+    if (!page.visible) return true;
+
+    if (page.validationCheckBox.checked) {
+        const result = QMessageBox.warning(
+            "installerPage.chlccPs3AssetValidation",
+            "Skip Validation",
+            "File integrity validation will be skipped. Corrupted or mismatched asset files may cause issues in-game.\n\nContinue without validating?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
+        );
+        return result === QMessageBox.Yes;
+    }
+
+    page.validateLog.setPlainText("");
     page.validateResult.setVisible(true);
     page.validateResult.text = "Validating file hashes, this may take a while...";
     page.validateResult.styleSheet = "";
@@ -204,9 +186,15 @@ Component.prototype.onValidate = function () {
     page.repaint();
 
     let hasErrors = false;
-    let invalidFiles = [];
+    const invalidFiles = [];
 
-    for (const [assetFile, rawPath] of Object.entries(copyFiles)) {
+    // Validate smallest files first for faster fail
+    const sortedEntries = Object.entries(copyFiles).sort(([, a], [, b]) => {
+        return installer.fileSize(installer.toNativeSeparators(a))
+            - installer.fileSize(installer.toNativeSeparators(b));
+    });
+
+    for (const [assetFile, rawPath] of sortedEntries) {
         const filePath = installer.toNativeSeparators(rawPath);
         logAndAppend(page.validateLog, `Validating hash for file ${assetFile} ...`)
         if (!validateFileHash(filePath, fileEntries[assetFile], page.validateLog)) {
@@ -218,18 +206,21 @@ Component.prototype.onValidate = function () {
     if (hasErrors) {
         page.validateResult.text = "Validation failed.";
         page.validateResult.styleSheet = "color: red;"
-        page.complete = false;
         logAndAppend(page.validateLog, `The following files failed validation: ${invalidFiles.join(', ')}`)
-    } else {
-        page.validateResult.text = "Validation successful!";
-        page.validateResult.styleSheet = ""
-        page.complete = true;
-        logAndAppend(page.validateLog, "All file hashes successfully validated!");
+        return false;
     }
+
+    page.validateResult.text = "Validation successful!";
+    page.validateResult.styleSheet = ""
+    logAndAppend(page.validateLog, "All file hashes successfully validated!");
+    return true;
 }
 
 Component.prototype.onPathEditingFinished = function () {
     if (lineEditDirExists()) {
+        if (installer.value("CHLCC-PS3-Assets-Path") === lastValidatedPath) {
+            return;
+        }
         validateSelectedDirectory();
     }
 }
