@@ -1,20 +1,23 @@
+# Dirac Sea
 Terminal to realboot impacto
 
+## Prerequisites
 To build, ensure you have required dependencies:
 
-Windows:
-MSVC Compiler
-Python 3.12
+**Windows:**
+- MSVC Compiler/Visual Studio 2022+
+- Python 3.12
+- git
 
-Linux:
-
-Python 3.12
-Any packages you need to compile C++,  such as
-GCC (tested with 13)
-build-essential
-
-QT Development Dependencies as mentioned here
-https://doc.qt.io/qt-6/linux-requirements.html
+**Linux:**
+- git
+- Python 3.12  
+- GCC (tested with 13)
+- build-essential
+- ninja
+- CMake
+- (other C++ build deps may be needed)
+- [QT Development Dependencies](https://doc.qt.io/qt-6/linux-requirements.html)
 
 Ubuntu Dependencies Install:
 ```
@@ -49,17 +52,18 @@ sudo apt install \
     cmake
 ```
 
-Build instructions:
+## Build instructions:
 
-Open a terminal 
-(Windows will require a VS Developer Command Prompt or an IDE terminal configured wth MSVC build tools)
+- Open a terminal  
+  - (Windows will require a VS Developer Command Prompt or an IDE terminal configured wth MSVC build tools)
 
-run `python3 scripts/build.py` to build QT, IFW, and the Installer for your platform
-  - You can check --help flags for additional options
+- run `python3 scripts/build.py` to build QT, IFW, and the Installer for your platform  
+  - For much faster builds, download the IFW artifact for your platform from CI and build with --stage installer
+  - (You can check --help flags for additional options)
 
 
 Updating a Package:
-Edit the package.xml within a package inside `installer/packages/<package_name>/meta`, with the new url, version number, dates, etc.
-Run `python3 scripts/build.py --stage installer` to build a new installer and update the repository files
-Update repository should be pushed to the updates branch (git worktrees is useful for this).
-This can also be done through GitHub Actions.
+- Edit the package.xml within a package inside `installer/packages/<package_name>/meta`, with the new url, version number, dates, etc.
+- Run `python3 scripts/build.py --stage installer` to build a new installer and update the repository files
+- Commit and push/PR changes to the installer branch.
+- Use the Github Actions UI to run the build the workflow and create a release, or beta release.
